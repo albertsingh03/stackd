@@ -292,7 +292,7 @@ export default function WorkoutApp() {
       }
     }
     revisions.current[w.id] = 0; changeWorkout(time, w); setTab("workout"); setDetail(null);
-    if (!preloaded && !title?.trim()) setPicker(true);
+    if (!preloaded) setPicker(true);
   }
   const addExercise = useCallback((time: number, family: Pick<CatalogExercise, "id" | "name">) => {
     const draft = draftRef.current;
