@@ -1,9 +1,11 @@
 import { z } from "zod";
+export const setTypeSchema = z.enum(["normal", "warmup", "drop", "failure"]);
 export const setSchema = z.object({
   id: z.string().uuid(),
   weight: z.string().max(10).refine(v => v === "" || (/^\d*(\.\d*)?$/.test(v) && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 2000)),
   reps: z.string().max(4).refine(v => v === "" || (/^\d+$/.test(v) && Number(v) <= 1000)),
   done: z.boolean(),
+  type: setTypeSchema.optional(),
 }).refine(s => !s.done || (s.weight.trim() !== "" && Number.isFinite(Number(s.weight)) && s.reps !== "" && Number(s.reps) > 0), { message: "Completed sets need a weight and at least one rep." });
 export const timerSchema = z.object({
   elapsedMs: z.number().finite().nonnegative().nullable(),
@@ -35,6 +37,8 @@ export type Workout = z.infer<typeof workoutSchema>;
 export type Exercise = Workout["exercises"][number];
 export type LiftSet = Exercise["sets"][number];
 export const newWorkoutSet = (): LiftSet => ({ id: crypto.randomUUID(), weight: "", reps: "", done: false });
+export const nextSetType = (t?: LiftSet["type"]): LiftSet["type"] | undefined => !t || t === "normal" ? "warmup" : t === "warmup" ? "drop" : t === "drop" ? "failure" : undefined;
+export const setTypeTag = (t?: LiftSet["type"]) => t === "warmup" ? "W" : t === "drop" ? "D" : t === "failure" ? "F" : "";
 export const isLoggedSet = (s: LiftSet) => s.weight.trim() !== "" && /^\d+(\.\d*)?$|^\.\d+$/.test(s.weight) && Number(s.weight) >= 0 && Number(s.weight) <= 2000 && /^\d+$/.test(s.reps) && Number(s.reps) >= 1 && Number(s.reps) <= 1000;
 export const logEnteredSets = (w: Workout): Workout => ({ ...w, exercises: w.exercises.map(e => ({ ...e, sets: e.sets.map(s => ({ ...s, done: isLoggedSet(s) })) })) });
 export const exerciseNames = ["Bench press (barbell)", "Incline bench press (dumbbell)", "Chest press (machine)", "Cable fly", "Push-up", "Lat pulldown", "Seated cable row", "Bent-over row (barbell)", "One-arm row (dumbbell)", "Pull-up", "Shoulder press (dumbbell)", "Shoulder press (machine)", "Lateral raise (dumbbell)", "Lateral raise (cable)", "Reverse fly", "Face pull", "Biceps curl (dumbbell)", "Incline curl (dumbbell)", "Hammer curl", "Preacher curl", "Triceps pushdown", "Overhead triceps extension", "Squat (barbell)", "Leg press", "Romanian deadlift", "Deadlift (barbell)", "Leg extension", "Seated leg curl", "Lying leg curl", "Bulgarian split squat", "Hip thrust", "Standing calf raise", "Seated calf raise", "Cable crunch"];
@@ -86,7 +90,7 @@ export function previousExercise(history: Workout[], name: string, setup?: strin
 export function progressPoints(history: Workout[], name: string, setup?: string) {
   const group = queryIdentity(setup);
   return history.filter(w => !!w.completedAt).sort((a, b) => a.startedAt.localeCompare(b.startedAt)).flatMap(w => {
-    const sets = w.exercises.filter(e => e.name === name && setupIdentity(e.setup, e.machineId) === group).flatMap(e => e.sets.filter(s => s.done));
+    const sets = w.exercises.filter(e => e.name === name && setupIdentity(e.setup, e.machineId) === group).flatMap(e => e.sets.filter(s => s.done && s.type !== "warmup"));
     if (!sets.length) return [];
     const best = [...sets].sort((a, b) => Number(b.weight) - Number(a.weight) || Number(b.reps) - Number(a.reps))[0];
     return [{ id: w.id, date: w.startedAt, weight: Number(best.weight), reps: Number(best.reps), sets: sets.length }];
