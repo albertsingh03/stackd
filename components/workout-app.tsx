@@ -245,7 +245,30 @@ export default function WorkoutApp() {
   const canRankSetup = !setupScoped || !!selectedSetup;
   const thisWeek = history.filter(w => new Date(w.startedAt).getTime() >= now - 7 * 86400000);
 
+  const starting = useRef(false);
+  async function startStarter(time: number, w: Workout, template: TemplateId) {
+    starting.current = true;
+    try {
+      const made: Exercise[] = [];
+      const added: CatalogExercise[] = [];
+      for (const x of ROUTINE_STARTERS[template]) {
+        const response = await fetch("/api/exercises", { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000), body: JSON.stringify({ name: x.name, confirmDifferent: true }) });
+        const result = await response.json() as { exercise?: CatalogExercise; error?: string };
+        if (!response.ok || !result.exercise) throw new Error(result.error || "Could not load this routine.");
+        added.push(result.exercise);
+        const id = crypto.randomUUID();
+        made.push({ name: result.exercise.name, catalogId: result.exercise.id, id, blockId: id, sets: Array.from({ length: x.sets }, () => newSet()) });
+      }
+      setCatalog(prev => [...prev.filter(e => !added.some(a => a.id === e.id)), ...added].sort((a, b) => a.name.localeCompare(b.name)));
+      w.exercises = made;
+      revisions.current[w.id] = 0; changeWorkout(time, w); setTab("workout"); setDetail(null);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Could not load this routine.");
+      revisions.current[w.id] = 0; changeWorkout(time, w); setTab("workout"); setDetail(null); setPicker(true);
+    } finally { starting.current = false; }
+  }
   function start(time: number, from?: Workout, template?: TemplateId, title?: string) {
+    if (starting.current) return;
     if (activeId.current || actionLock.current) { setTab("workout"); toast("Finish or discard your current session first."); return; }
     const w = freshWorkout(time, template);
     if (title?.trim()) w.name = title.trim().slice(0, 80);
@@ -265,8 +288,7 @@ export default function WorkoutApp() {
         w.exercises = last.exercises.filter(e => { const k = (e.blockId ?? e.id); if (seen.has(k)) return false; seen.add(k); return true; }).map(e => { const id = crypto.randomUUID(); const n = e.sets.filter(s => s.done).length || e.sets.length || 3; return ({ name: e.name, ...(e.catalogId ? { catalogId: e.catalogId } : {}), id, blockId: id, sets: Array.from({ length: n }, () => newSet()) }); });
         preloaded = w.exercises.length > 0;
       } else if (ROUTINE_STARTERS[template]) {
-        w.exercises = ROUTINE_STARTERS[template].map(x => { const id = crypto.randomUUID(); const c = catalog.find(c => c.name.toLowerCase() === x.name.toLowerCase()); return ({ name: x.name, ...(c ? { catalogId: c.id } : {}), id, blockId: id, sets: Array.from({ length: x.sets }, () => newSet()) }); });
-        preloaded = true;
+        void startStarter(time, w, template); return;
       }
     }
     revisions.current[w.id] = 0; changeWorkout(time, w); setTab("workout"); setDetail(null);
