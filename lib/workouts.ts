@@ -48,6 +48,12 @@ export const WORKOUT_TEMPLATES = Object.freeze([
   Object.freeze({ id: "arms-forearms-b-pump", name: "Arms & Forearms B (Pump)" }),
   Object.freeze({ id: "arms-forearms-c-mix", name: "Arms & Forearms C (Mix)" }),
 ] as const);
+/** First-use exercise lists for routines never logged yet. After that, the latest session wins. */
+export const ROUTINE_STARTERS: Record<string, { name: string; sets: number }[]> = {
+  "arms-forearms-a-heavy": [{name:"Barbell curl",sets:3},{name:"Close-grip bench press",sets:3},{name:"Hammer curl",sets:3},{name:"Reverse curl",sets:3},{name:"Farmer's carry",sets:3}],
+  "arms-forearms-b-pump": [{name:"Incline curl (dumbbell)",sets:3},{name:"Overhead triceps extension",sets:3},{name:"Wrist curl",sets:3},{name:"Wrist extension",sets:3},{name:"Dead hang",sets:3}],
+  "arms-forearms-c-mix": [{name:"Hammer curl",sets:3},{name:"Reverse curl",sets:3},{name:"Triceps pushdown (rope)",sets:3},{name:"Wrist curl",sets:2},{name:"Farmer's carry",sets:2}],
+};
 export type TemplateId = typeof WORKOUT_TEMPLATES[number]["id"];
 export function freshWorkout(time: number, templateId?: TemplateId): Workout {
   const template = WORKOUT_TEMPLATES.find(t => t.id === templateId);
@@ -59,7 +65,7 @@ export const usesCableSetup = (name: string) => /\b(cables?|pulley|push[ -]?down
 export const setupKey = (s?: string) => s?.trim().replace(/\s+/g, " ").toLowerCase() || "";
 export const setupIdentity = (setup?: string, machineId?: string) => machineId ? "@machine:" + machineId : setupKey(setup).replace(/^@/, "@@");
 const queryIdentity = (s?: string) => s?.startsWith("@") ? s : setupKey(s);
-const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+export const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 export function hasSetupGroups(history: Workout[], name: string) {
   return usesCableSetup(name) || history.some(w => !!w.completedAt && w.exercises.some(e => sameName(e.name, name) && !!e.setup));
 }

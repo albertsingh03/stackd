@@ -18,7 +18,7 @@ import { exportReference, machineLabel, type Machine } from "@/lib/private-train
 import { getMachines, loadMachines, machineName } from "@/lib/machine-store";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
-import { completedSets, isLoggedSet, logEnteredSets, previousExercise, progressPoints, volume, workoutSchema, sessionClock, resumeSession, stopSessionTimer, workoutPayload as transport, sameWorkoutPayload as samePayload, newWorkoutSet as newSet, freshWorkout, WORKOUT_TEMPLATES, hasSetupGroups, setupGroups, type TemplateId, type Exercise, type LiftSet, type Workout } from "@/lib/workouts";
+import { completedSets, isLoggedSet, logEnteredSets, previousExercise, progressPoints, volume, workoutSchema, sessionClock, resumeSession, stopSessionTimer, workoutPayload as transport, sameWorkoutPayload as samePayload, newWorkoutSet as newSet, freshWorkout, WORKOUT_TEMPLATES, ROUTINE_STARTERS, hasSetupGroups, setupGroups, type TemplateId, type Exercise, type LiftSet, type Workout } from "@/lib/workouts";
 
 import { closedSegment, lastConfirmedMachine, sameBlock, selectMachineForFuture } from "@/lib/machine-segments";
 import { useRequestScope } from "@/lib/use-request-scope";
@@ -256,8 +256,21 @@ export default function WorkoutApp() {
         name: e.name, ...(e.catalogId ? { catalogId: e.catalogId } : {}), id: crypto.randomUUID(), sets: e.sets.filter(s => s.done).map(() => newSet()),
       })).map(e=>({...e,blockId:e.id}));
     }
+    let preloaded = !!from;
+    if (template && !from) {
+      const tname = WORKOUT_TEMPLATES.find(t => t.id === template)!.name;
+      const last = history.filter(h => !!h.completedAt && h.name === tname && h.exercises.length).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
+      if (last) {
+        const seen = new Set<string>();
+        w.exercises = last.exercises.filter(e => { const k = (e.blockId ?? e.id); if (seen.has(k)) return false; seen.add(k); return true; }).map(e => { const id = crypto.randomUUID(); const n = e.sets.filter(s => s.done).length || e.sets.length || 3; return ({ name: e.name, ...(e.catalogId ? { catalogId: e.catalogId } : {}), id, blockId: id, sets: Array.from({ length: n }, () => newSet()) }); });
+        preloaded = w.exercises.length > 0;
+      } else if (ROUTINE_STARTERS[template]) {
+        w.exercises = ROUTINE_STARTERS[template].map(x => { const id = crypto.randomUUID(); const c = catalog.find(c => c.name.toLowerCase() === x.name.toLowerCase()); return ({ name: x.name, ...(c ? { catalogId: c.id } : {}), id, blockId: id, sets: Array.from({ length: x.sets }, () => newSet()) }); });
+        preloaded = true;
+      }
+    }
     revisions.current[w.id] = 0; changeWorkout(time, w); setTab("workout"); setDetail(null);
-    if (!from) setPicker(true);
+    if (!preloaded && !title?.trim()) setPicker(true);
   }
   const addExercise = useCallback((time: number, family: Pick<CatalogExercise, "id" | "name">) => {
     const draft = draftRef.current;
