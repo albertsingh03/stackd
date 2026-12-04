@@ -397,7 +397,10 @@ export default function WorkoutApp() {
       const next = [...groups]; const [g] = next.splice(from, 1); next.splice(to, 0, g);
       changeWorkout(Date.now(), { ...w, exercises: next.flat() });
     };
-    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); draggingRef.current = null; setDragId(null); };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("selectstart", block); document.body.style.userSelect = ""; draggingRef.current = null; setDragId(null); };
+    const block = (e: Event) => e.preventDefault();
+    document.body.style.userSelect = "none";
+    window.addEventListener("selectstart", block);
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
   }
   async function finish(time: number) {
