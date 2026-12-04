@@ -119,10 +119,10 @@ ab5b0b6662f37633c8d8d57b08c24e8776be3d9dff4885ce81f0018092ff84fb  ./lib/workouts
 ce6893c3c48ed5722c8610b41772d38983ebae8e3e69451139022c84785a95ff  ./package-lock.json
 5de3ac369a18f9491ffb211ab895994fa2df22458c181349a1bea4e08b388e9e  ./package.json
 dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde  ./postcss.config.mjs
-e64a786e6bcd998b775f7fa4e0ffeac804c1012d94b3368d77f14dea2974aed6  ./public/apple-touch-icon.png
-8d74c2c9b93ce926be8093cda5a8cb88d0ef3f60bbb885fecb43ec97de6ee212  ./public/favicon.svg
-f0603a042afd8bc34a9433723ca88a3869a452d3d5ba2ede7dd20441201494a8  ./public/icon-192.png
-886a42da5b82d12ff77bb7c39868adf139484a030212fcfbfe8d799f6856f7b8  ./public/icon-512.png
+df29ffee4ddceae11379e202cd518d01eb0292ff4c0289a827c4149f30fa4c33  ./public/apple-touch-icon.png
+006367d597aeed8428463cc4f6e7aa7ab2b26374ef06edff6a5e63fd267ffac6  ./public/favicon.svg
+c54f1c3e62a07ae3d826e0e46dd9892d32f0b515ea9a5972c5dd234b98e12869  ./public/icon-192.png
+adaaa81e01c7d57e3b4e737e654828f34dd3228b8d1c87425e6aabca4505eef2  ./public/icon-512.png
 5947fc7345b4e04146a9b60f9eeff2e3365af60167fb6d876a24640b2b87b1ed  ./public/manifest.webmanifest
 2ae5329ac860076070c9217a43106a15cb5ecf907a0f7baeb9ef903f76b53c68  ./scripts/build-verified.sh
 9a2f642cb9b680f8c92e596ce446d8686be40df46ceec79ed366e05a7cafd1f4  ./scripts/cleanup-report.mts
