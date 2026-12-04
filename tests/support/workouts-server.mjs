@@ -19,9 +19,13 @@ const hook = registerHooks({
   },
 });
 export const api = await import('../../app/api/workouts/route.ts');
+export const machinesApi = await import('../../app/api/machines/route.ts');
+export const exercisesApi = await import('../../app/api/exercises/route.ts');
 hook.deregister();
 delete globalThis[symbol];
 export const origin = 'https://stackd.test';
+export const DEFAULT_USER = 'user-default';
+export const ownerOf = userId => `chatgpt:${userId}`;
 export function createServer() {
   const sql = new DatabaseSync(':memory:');
   const migrations = new URL('../../drizzle/', import.meta.url);
@@ -29,25 +33,39 @@ export function createServer() {
   const operations = [];
   const server = {
     sql, operations, beforeQuery: null, afterQuery: null,
-    seed(w) {
-      sql.prepare('INSERT INTO workouts(id, name, started_at, completed_at, active_slot, revision, exercises, timer) VALUES(?,?,?,?,?,?,?,?)')
-        .run(w.id, w.name, w.startedAt, w.completedAt, w.completedAt ? null : 1, w.revision, JSON.stringify(w.exercises), w.timer ? JSON.stringify(w.timer) : null);
+    seed(w, owner = ownerOf(DEFAULT_USER)) {
+      sql.prepare('INSERT INTO workouts(id, name, started_at, completed_at, active_slot, revision, exercises, timer, owner_id) VALUES(?,?,?,?,?,?,?,?,?)')
+        .run(w.id, w.name, w.startedAt, w.completedAt, w.completedAt ? null : 1, w.revision, JSON.stringify(w.exercises), w.timer ? JSON.stringify(w.timer) : null, owner);
     },
     row(id) { const row = sql.prepare('SELECT * FROM workouts WHERE id = ?').get(id); return row ? { ...row } : null; },
     close() { sql.close(); delete env.DB; },
     async request(path = '/api/workouts', options = {}) {
       const url = new URL(path, origin);
       assert.equal(url.origin, origin, 'Synthetic requests may not leave the test origin');
-      assert.equal(url.pathname, '/api/workouts');
+      const route = { '/api/workouts': api, '/api/machines': machinesApi, '/api/exercises': exercisesApi }[url.pathname];
+      assert.ok(route, 'Synthetic requests may only reach the app API routes');
       const method = options.method || 'GET';
-      assert.ok(['GET', 'PUT', 'DELETE'].includes(method));
-      const headers = new Headers(options.headers);
+      assert.ok(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method));
+      const { user, ...init } = options;
+      const headers = new Headers(init.headers);
+      if (user !== null && !headers.has('oai-authenticated-user-id')) {
+        headers.set('oai-authenticated-user-id', user === undefined ? DEFAULT_USER : user);
+        headers.set('oai-authenticated-user-email', `${user === undefined ? DEFAULT_USER : user}@example.test`);
+      }
       if (!headers.has('origin')) headers.set('origin', origin);
       // Direct invocation: no network, app server, Wrangler, or persisted database.
-      return api[method](new Request(url, { ...options, headers }));
+      return route[method](new Request(url, { ...init, headers }));
     },
   };
   env.DB = {
+    async batch(statements) {
+      sql.exec('BEGIN');
+      try {
+        const out = [];
+        for (const st of statements) { const q = st.query; const b = st.bindings; const stmt = sql.prepare(q); out.push(/\bRETURNING\b/i.test(q) ? { results: stmt.all(...b) } : (stmt.run(...b), { results: [] })); }
+        sql.exec('COMMIT'); return out;
+      } catch (e) { sql.exec('ROLLBACK'); throw e; }
+    },
     prepare(query) {
       let bindings = [];
       const statement = {
@@ -59,6 +77,13 @@ export function createServer() {
           await server.afterQuery?.(operation, result);
           return result;
         },
+        async run() {
+          const operation = { query, bindings: [...bindings] }; operations.push(operation);
+          await server.beforeQuery?.(operation);
+          const info = sql.prepare(query).run(...bindings);
+          return { success: true, meta: { changes: Number(info.changes) } };
+        },
+        get query() { return query; }, get bindings() { return bindings; },
         async all() {
           const operation = { query, bindings: [...bindings] }; operations.push(operation);
           await server.beforeQuery?.(operation);

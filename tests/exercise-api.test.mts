@@ -9,7 +9,7 @@ import { exerciseKey, exerciseMatches } from "../lib/exercise-catalog.ts";
 test("catalog API imports legacy names, reuses duplicates, reviews fuzzy names and persists new exercises", async () => {
   const sql = new DatabaseSync(":memory:");
   for (const file of readdirSync("drizzle").filter(f => f.endsWith(".sql")).sort()) sql.exec(readFileSync(`drizzle/${file}`, "utf8"));
-  sql.prepare("INSERT INTO workouts(id,name,started_at,revision,exercises) VALUES(?,?,?,?,?)").run("legacy", "Workout", "2026-09-13", 1, JSON.stringify([{ name: "Shoulder press (barbell)", sets: [] }]));
+  sql.prepare("INSERT INTO workouts(id,name,started_at,revision,exercises,owner_id) VALUES(?,?,?,?,?,?)").run("legacy", "Workout", "2026-09-13", 1, JSON.stringify([{ name: "Shoulder press (barbell)", sets: [] }]), "chatgpt:u1");
   const db = {
     prepare(query: string) {
       let bindings: (string | number | null)[] = [];
@@ -28,14 +28,14 @@ test("catalog API imports legacy names, reuses duplicates, reviews fuzzy names a
   };
   const source = readFileSync("app/api/exercises/route.ts", "utf8").replace(/^import .*;\n/gm, "").replace(/export async function/g, "async function");
   const js = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
-  const api = new Function("database", "exerciseNames", "exerciseKey", "exerciseMatches", `${js}; return { GET, POST };`)(() => db, exerciseNames, exerciseKey, exerciseMatches);
-  const post = (body: unknown, origin = "https://stackd.test") => api.POST(new Request("https://stackd.test/api/exercises", { method: "POST", headers: { origin }, body: JSON.stringify(body) })) as Promise<Response>;
+  const api = new Function("database", "exerciseNames", "exerciseKey", "exerciseMatches", "resolveOwner", "unauthorized", `${js}; return { GET, POST };`)(() => db, exerciseNames, exerciseKey, exerciseMatches, async (r: Request) => r.headers.get("oai-authenticated-user-id") ? `chatgpt:${r.headers.get("oai-authenticated-user-id")}` : null, () => new Response("{}", { status: 401 }));
+  const post = (body: unknown, origin = "https://stackd.test") => api.POST(new Request("https://stackd.test/api/exercises", { method: "POST", headers: { origin, "oai-authenticated-user-id": "u1" }, body: JSON.stringify(body) })) as Promise<Response>;
   assert.equal((await post({ action: "initialize" })).status, 200);
-  let data = await (await api.GET()).json();
+  let data = await (await api.GET(new Request("https://stackd.test/api/exercises", { headers: { "oai-authenticated-user-id": "u1" } }))).json();
   assert.ok(data.exercises.some((e: { name: string }) => e.name === "Shoulder press (barbell)"));
   const count = data.exercises.length;
   await post({ action: "initialize" });
-  assert.equal((await (await api.GET()).json()).exercises.length, count);
+  assert.equal((await (await api.GET(new Request("https://stackd.test/api/exercises", { headers: { "oai-authenticated-user-id": "u1" } }))).json()).exercises.length, count);
   const reused = await (await post({ name: "barbell BENT OVER row" })).json() as { reused: boolean; exercise: { name: string } };
   assert.equal(reused.reused, true);
   assert.equal(reused.exercise.name, "Bent-over row (barbell)");
@@ -49,7 +49,7 @@ test("catalog API imports legacy names, reuses duplicates, reviews fuzzy names a
   assert.equal((await post({ name: "new lift" }, "https://other.test")).status, 403);
   assert.equal((await post({ name: "!!" })).status, 400);
   sql.prepare("DELETE FROM workouts").run();
-  data = await (await api.GET()).json();
+  data = await (await api.GET(new Request("https://stackd.test/api/exercises", { headers: { "oai-authenticated-user-id": "u1" } }))).json();
   assert.ok(data.exercises.some((e: { name: string }) => e.name === "Shoulder press (barbell)"));
   sql.close();
 });

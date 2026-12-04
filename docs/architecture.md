@@ -2,7 +2,7 @@
 
 ## Access boundary
 
-The production Site is owner-only. Access enforcement happens before the Worker, including `/api/workouts`. The MVP has one dataset and one active session. It makes no HealthKit or third-party AI requests.
+The production Site was owner-only before v20; see Accounts below. Access enforcement happens before the Worker, including `/api/workouts`. The MVP has one dataset and one active session. It makes no HealthKit or third-party AI requests.
 
 Do not make this Site public/shared with the current routes. Before multi-user deployment add authenticated user IDs, ownership columns, owner/session indexes, per-user active-session uniqueness, and ownership checks to every read, write, export, and deletion. Use isolated synthetic data for a public portfolio demo.
 
@@ -45,3 +45,6 @@ Protection starts with actual deletions after the complete migration. IDs alread
 This database invariant, not a preflight query, closes the create/delete/replay race. Existing browser clients retain rejected edits and can export them. New server code reports the explicit retired-ID conflict as 409; rolled-back server code still cannot insert it but may show a generic 503. Never drop or prune the retirement data or guards during a code rollback.
 
 See [migration, restoration and rollout gates](deletion-finality.md). The browser JSON export remains a workout/draft export, not a complete database backup: it does not contain retirement metadata. Do not import by clearing an existing database; those deletes retire IDs and would block reinsertion. The custom trigger SQL must be preserved explicitly in future migrations because Drizzle snapshots do not model triggers.
+
+## Accounts (v20)
+Every API route resolves the signed-in ChatGPT user from the platform headers and returns 401 without one. Rows carry `owner_id` (`chatgpt:<id>` now; `local:<uuid>` can be added for email/password with no migration). Every query filters by owner. Rows that existed before accounts are claimed once, by the owner's account email, on first sign-in. Isolation tests: `tests/multi-user-isolation.test.mjs`.

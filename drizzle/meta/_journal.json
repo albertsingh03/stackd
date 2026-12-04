@@ -36,6 +36,13 @@
       "when": 1796290000000,
       "tag": "0004_machines_and_equipment",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796380000000,
+      "tag": "0005_multi_user_ownership",
+      "breakpoints": true
     }
   ]
 }
