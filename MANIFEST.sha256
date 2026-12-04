@@ -6,7 +6,7 @@ dff0d59962da92668d6be5200b585b63ae9a9f9b9643e656f12556642e7bdc2c  ./.openai/host
 0e8f0eebf998460350ed9efb2c902cd02d4dfad09f7798e051bf86b4a1a63831  ./app/api/workouts/route.ts
 4265a2e7c2dcb3a6f4b7026f762bf5b6e4caec76cc13c0a45987ee9a9f2e42cc  ./app/chatgpt-auth.ts
 ac1da92593fd894690bc171f86095c41a31a40eb82bbb061d809f79223aee13d  ./app/globals.css
-9a960061445374a886aca26d05ef57c992e363c11de75bbd1482566d445be1d3  ./app/layout.tsx
+b43060754465c694efe8c02847d8af3dd4483350ad24917d5b5915862f3d75f3  ./app/layout.tsx
 6c28988ea57617b01165ca13a90ade94d8dc8d9ed2597cd3014cd84f8a6726f0  ./app/page.tsx
 7de1e115d165f176e68f962acdb809b5ab8d8ae78d3981e0701392b2ac50c713  ./build/sites-vite-plugin.LICENSE
 07af20e7097d9ed1d76f7c446d02997550b8fc5ca89668b249e25eabd62c6834  ./build/sites-vite-plugin.ts
@@ -119,7 +119,11 @@ ab5b0b6662f37633c8d8d57b08c24e8776be3d9dff4885ce81f0018092ff84fb  ./lib/workouts
 ce6893c3c48ed5722c8610b41772d38983ebae8e3e69451139022c84785a95ff  ./package-lock.json
 5de3ac369a18f9491ffb211ab895994fa2df22458c181349a1bea4e08b388e9e  ./package.json
 dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde  ./postcss.config.mjs
-4e63aac686c2cb414c123a1180bc3f9ca39c753afa66cbbbe35eadf4ed3614be  ./public/favicon.svg
+e64a786e6bcd998b775f7fa4e0ffeac804c1012d94b3368d77f14dea2974aed6  ./public/apple-touch-icon.png
+8d74c2c9b93ce926be8093cda5a8cb88d0ef3f60bbb885fecb43ec97de6ee212  ./public/favicon.svg
+f0603a042afd8bc34a9433723ca88a3869a452d3d5ba2ede7dd20441201494a8  ./public/icon-192.png
+886a42da5b82d12ff77bb7c39868adf139484a030212fcfbfe8d799f6856f7b8  ./public/icon-512.png
+5947fc7345b4e04146a9b60f9eeff2e3365af60167fb6d876a24640b2b87b1ed  ./public/manifest.webmanifest
 2ae5329ac860076070c9217a43106a15cb5ecf907a0f7baeb9ef903f76b53c68  ./scripts/build-verified.sh
 9a2f642cb9b680f8c92e596ce446d8686be40df46ceec79ed366e05a7cafd1f4  ./scripts/cleanup-report.mts
 2e71116f4d2b70cff8bb70436f8dd5c709ec7ff62893424530f404e0193d3630  ./scripts/execution-profile.mjs
