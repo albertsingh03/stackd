@@ -1,0 +1,118 @@
+import { z } from "zod";
+export const setSchema = z.object({
+  id: z.string().uuid(),
+  weight: z.string().max(10).refine(v => v === "" || (/^\d*(\.\d*)?$/.test(v) && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 2000)),
+  reps: z.string().max(4).refine(v => v === "" || (/^\d+$/.test(v) && Number(v) <= 1000)),
+  done: z.boolean(),
+}).refine(s => !s.done || (s.weight.trim() !== "" && Number.isFinite(Number(s.weight)) && s.reps !== "" && Number(s.reps) > 0), { message: "Completed sets need a weight and at least one rep." });
+export const timerSchema = z.object({
+  elapsedMs: z.number().finite().nonnegative().nullable(),
+  runningSince: z.string().datetime().nullable(),
+  lastActivityAt: z.string().datetime().nullable(),
+}).refine(t => !t.runningSince || (!!t.lastActivityAt && t.lastActivityAt >= t.runningSince), { message: "Invalid session timer." });
+export const workoutSchema = z.object({
+  id: z.string().uuid(), name: z.string().trim().min(1).max(80),
+  startedAt: z.string().datetime(), completedAt: z.string().datetime().nullable(),
+  revision: z.number().int().nonnegative(),
+  timer: timerSchema.optional(),
+  exercises: z.array(z.object({ catalogId: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/).optional(), machineId: z.string().uuid().optional(), blockId: z.string().uuid().optional(), machineDefault: z.literal(true).optional(), machineSelectedAt: z.number().int().nonnegative().optional(), id: z.string().uuid(), name: z.string().trim().min(1).max(80), setup: z.string().trim().min(1).max(80).optional(), sets: z.array(setSchema).max(30) }).refine(e => (!e.machineId || !!e.setup) && (!(e.machineDefault || e.machineSelectedAt !== undefined) || !!e.machineId) && !(e.machineDefault && e.machineSelectedAt !== undefined), { message: "Invalid machine selection metadata." })).max(30),
+}).refine(w => {
+  const anchors = new Map<string, { index:number; catalogId?:string; name:string }>();
+  for(const [i,e] of w.exercises.entries()) {
+    if(!e.blockId) continue; // old workouts retain their existing representation.
+    const anchor = anchors.get(e.blockId);
+    if(!anchor) {
+      if(e.blockId!==e.id) return false;
+      anchors.set(e.blockId,{index:i,catalogId:e.catalogId,name:e.name});
+    } else {
+      if(anchor.index!==i-1 || (anchor.catalogId && e.catalogId ? anchor.catalogId!==e.catalogId : anchor.name!==e.name)) return false;
+      anchor.index=i;
+    }
+  }
+  return true;
+},{message:"Workout blocks require contiguous segments with the same verified movement."}).refine(w => !w.completedAt || (w.completedAt >= w.startedAt && w.exercises.some(e => e.sets.some(s => s.done))), { message: "Finish at least one set before completing your workout." });
+export type Workout = z.infer<typeof workoutSchema>;
+export type Exercise = Workout["exercises"][number];
+export type LiftSet = Exercise["sets"][number];
+export const newWorkoutSet = (): LiftSet => ({ id: crypto.randomUUID(), weight: "", reps: "", done: false });
+export const isLoggedSet = (s: LiftSet) => s.weight.trim() !== "" && /^\d+(\.\d*)?$|^\.\d+$/.test(s.weight) && Number(s.weight) >= 0 && Number(s.weight) <= 2000 && /^\d+$/.test(s.reps) && Number(s.reps) >= 1 && Number(s.reps) <= 1000;
+export const logEnteredSets = (w: Workout): Workout => ({ ...w, exercises: w.exercises.map(e => ({ ...e, sets: e.sets.map(s => ({ ...s, done: isLoggedSet(s) })) })) });
+export const exerciseNames = ["Bench press (barbell)", "Incline bench press (dumbbell)", "Chest press (machine)", "Cable fly", "Push-up", "Lat pulldown", "Seated cable row", "Bent-over row (barbell)", "One-arm row (dumbbell)", "Pull-up", "Shoulder press (dumbbell)", "Shoulder press (machine)", "Lateral raise (dumbbell)", "Lateral raise (cable)", "Reverse fly", "Face pull", "Biceps curl (dumbbell)", "Incline curl (dumbbell)", "Hammer curl", "Preacher curl", "Triceps pushdown", "Overhead triceps extension", "Squat (barbell)", "Leg press", "Romanian deadlift", "Deadlift (barbell)", "Leg extension", "Seated leg curl", "Lying leg curl", "Bulgarian split squat", "Hip thrust", "Standing calf raise", "Seated calf raise", "Cable crunch"];
+export const completedSets = (w: Workout) => w.exercises.flatMap(e => e.sets.filter(s => w.completedAt ? s.done : isLoggedSet(s)));
+export const volume = (w: Workout) => completedSets(w).reduce((n, s) => n + Number(s.weight) * Number(s.reps), 0);
+export const WORKOUT_TEMPLATES = Object.freeze([
+  Object.freeze({ id: "chest-side-delts-biceps", name: "Chest / Side Delts / Biceps" }),
+  Object.freeze({ id: "legs", name: "Legs" }),
+  Object.freeze({ id: "back-rear-side-delts-triceps", name: "Back / Rear & Side Delts / Triceps" }),
+  Object.freeze({ id: "arms-forearms-a-heavy", name: "Arms & Forearms A (Heavy)" }),
+  Object.freeze({ id: "arms-forearms-b-pump", name: "Arms & Forearms B (Pump)" }),
+  Object.freeze({ id: "arms-forearms-c-mix", name: "Arms & Forearms C (Mix)" }),
+] as const);
+export type TemplateId = typeof WORKOUT_TEMPLATES[number]["id"];
+export function freshWorkout(time: number, templateId?: TemplateId): Workout {
+  const template = WORKOUT_TEMPLATES.find(t => t.id === templateId);
+  if (templateId && !template) throw new Error("Unknown workout template.");
+  return { id: crypto.randomUUID(), name: template?.name ?? "Workout", startedAt: new Date(time).toISOString(),
+    completedAt: null, revision: 0, timer: { elapsedMs: 0, runningSince: null, lastActivityAt: null }, exercises: [] };
+}
+export const usesCableSetup = (name: string) => /\b(cables?|pulley|push[ -]?down|face[ -]?pull|pulldown)\b/i.test(name);
+export const setupKey = (s?: string) => s?.trim().replace(/\s+/g, " ").toLowerCase() || "";
+export const setupIdentity = (setup?: string, machineId?: string) => machineId ? "@machine:" + machineId : setupKey(setup).replace(/^@/, "@@");
+const queryIdentity = (s?: string) => s?.startsWith("@") ? s : setupKey(s);
+const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+export function hasSetupGroups(history: Workout[], name: string) {
+  return usesCableSetup(name) || history.some(w => !!w.completedAt && w.exercises.some(e => sameName(e.name, name) && !!e.setup));
+}
+export function setupGroups(history: Workout[], name: string) {
+  const groups = new Map<string, string>();
+  for (const w of history) if (w.completedAt) for (const e of w.exercises) {
+    if (e.name === name && e.sets.some(s => s.done)) { const id = setupIdentity(e.setup, e.machineId); if (!groups.has(id)) groups.set(id, e.setup ?? "Untagged baseline"); };
+  }
+  return [...groups].sort(([a], [b]) => a.localeCompare(b));
+}
+export function previousExercise(history: Workout[], name: string, setup?: string, machineId?: string): Exercise | undefined {
+  const named = setupIdentity(setup, machineId);
+  if (hasSetupGroups(history, name) && !named) return undefined;
+  return history.filter(w => !!w.completedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt)).flatMap(w => [...w.exercises].reverse())
+    .find(e => sameName(e.name, name) && setupIdentity(e.setup, e.machineId) === named && e.sets.some(s => s.done));
+}
+/** Blank setup selects the explicit untagged historical series, never all setups. */
+export function progressPoints(history: Workout[], name: string, setup?: string) {
+  const group = queryIdentity(setup);
+  return history.filter(w => !!w.completedAt).sort((a, b) => a.startedAt.localeCompare(b.startedAt)).flatMap(w => {
+    const sets = w.exercises.filter(e => e.name === name && setupIdentity(e.setup, e.machineId) === group).flatMap(e => e.sets.filter(s => s.done));
+    if (!sets.length) return [];
+    const best = [...sets].sort((a, b) => Number(b.weight) - Number(a.weight) || Number(b.reps) - Number(a.reps))[0];
+    return [{ id: w.id, date: w.startedAt, weight: Number(best.weight), reps: Number(best.reps), sets: sets.length }];
+  });
+}
+
+// No background writes are needed: derive expiry from persisted user activity.
+export const SESSION_IDLE_MS = 90 * 60_000;
+export const SESSION_REVIEW_MS = 6 * 60 * 60_000;
+export function sessionClock(w: Workout, now: number) {
+  const start = Date.parse(w.startedAt);
+  const legacyStale = !w.timer && !w.completedAt && now - start >= SESSION_REVIEW_MS;
+  const timer = w.timer ?? { elapsedMs: legacyStale ? null : 0, runningSince: w.startedAt, lastActivityAt: w.startedAt };
+  const since = timer.runningSince ? Date.parse(timer.runningSince) : null;
+  const last = timer.lastActivityAt ? Date.parse(timer.lastActivityAt) : since;
+  const needsReview = !w.completedAt && (legacyStale || (since === null && now - start >= SESSION_IDLE_MS) || (since !== null && last !== null &&
+    (now - last >= SESSION_IDLE_MS || now - since >= SESSION_REVIEW_MS)));
+  // Legacy records have no activity timestamp. Do not invent their duration.
+  const unknown = legacyStale || (!w.timer && needsReview);
+  const end = w.completedAt ? Date.parse(w.completedAt) : needsReview ? (last ?? start) : now;
+  const elapsedMs = unknown || timer.elapsedMs === null ? null : timer.elapsedMs + (since === null ? 0 : Math.max(0, end - since));
+  return { elapsedMs, needsReview, running: !w.completedAt && !needsReview && since !== null };
+}
+export function resumeSession(w: Workout, now: number): Workout {
+  const elapsedMs = sessionClock(w, now).elapsedMs;
+  const stamp = new Date(now).toISOString();
+  return { ...w, timer: { elapsedMs, runningSince: stamp, lastActivityAt: stamp } };
+}
+export function stopSessionTimer(w: Workout, now: number): Workout {
+  return { ...w, timer: { elapsedMs: sessionClock(w, now).elapsedMs, runningSince: null, lastActivityAt: w.timer?.lastActivityAt ?? null } };
+}
+
+export const workoutPayload = (w: Workout): Workout => ({ ...w, name: w.name.trim() || "Workout", exercises: w.exercises.map(e => ({ ...e, name: e.name.trim(), sets: e.sets.map(s => ({ ...s, weight: s.weight === "." ? "" : s.weight })) })) });
+// Schema parsing makes property order canonical, including optional timer metadata.
+export const sameWorkoutPayload = (a: Workout, b: Workout) => JSON.stringify(workoutSchema.parse({ ...workoutPayload(a), revision: 0 })) === JSON.stringify(workoutSchema.parse({ ...workoutPayload(b), revision: 0 }));

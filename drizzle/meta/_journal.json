@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1788948015345,
+      "tag": "0000_windy_roxanne_simpson",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1789130585218,
+      "tag": "0001_calm_iron_fist",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1789291236000,
+      "tag": "0002_lush_madame_hydra",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1794394297044,
+      "tag": "0003_workout_deletion_finality",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796290000000,
+      "tag": "0004_machines_and_equipment",
+      "breakpoints": true
+    }
+  ]
+}

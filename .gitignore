@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.vinext/
+.sites-runtime/
+dist/
+
+.wrangler/
+*.tsbuildinfo
+__pycache__/
