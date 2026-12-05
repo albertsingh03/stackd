@@ -565,3 +565,14 @@ button.thumb-empty:hover { color:var(--primary); }
 body.sorting .exercise-card { max-height:78px; overflow:hidden; }
 body.sorting .exercise-card > * { pointer-events:none; }
 .exercise-card { -webkit-touch-callout:none; }
+
+/* v26: exercise types */
+.kind-chip { display:inline-flex; align-items:center; min-height:34px; margin:2px 0 8px; padding:0 12px; border:1px solid #2e352e; border-radius:999px; background:#121612; color:#9fd9e6; font-size:12px; font-weight:600; }
+.bw-cell { display:grid; place-items:center; min-height:44px; border-radius:10px; border:1px dashed #2e352e; color:#8f988f; font-size:13px; font-weight:700; letter-spacing:.06em; }
+.stopwatch-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 6px; border-radius:10px; border:1px solid var(--primary); background:#0f1d22; color:var(--primary); font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; }
+.stopwatch-btn.running { background:var(--primary); color:#031014; }
+.stopwatch-btn:disabled { opacity:.4; }
+.kind-pick { display:flex; gap:6px; margin:8px 0; flex-wrap:wrap; }
+.kind-pick button { flex:1 1 30%; min-height:44px; padding:6px 8px; border:1px solid #2e352e; border-radius:10px; background:#121612; color:#c9d1c9; font-size:13px; font-weight:600; }
+.kind-pick button.on, .kind-list .routine-pick.on { border-color:var(--primary); color:var(--primary); }
+.kind-list { display:flex; flex-direction:column; gap:8px; padding-bottom:20px; }

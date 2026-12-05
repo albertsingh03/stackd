@@ -3,7 +3,7 @@ export const setTypeSchema = z.enum(["normal", "warmup", "drop", "failure"]);
 export const setSchema = z.object({
   id: z.string().uuid(),
   weight: z.string().max(10).refine(v => v === "" || (/^\d*(\.\d*)?$/.test(v) && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 2000)),
-  reps: z.string().max(4).refine(v => v === "" || (/^\d+$/.test(v) && Number(v) <= 1000)),
+  reps: z.string().max(5).refine(v => v === "" || (/^\d+$/.test(v) && Number(v) <= 86400)),
   done: z.boolean(),
   type: setTypeSchema.optional(),
 }).refine(s => !s.done || (s.weight.trim() !== "" && Number.isFinite(Number(s.weight)) && s.reps !== "" && Number(s.reps) > 0), { message: "Completed sets need a weight and at least one rep." });
@@ -17,7 +17,7 @@ export const workoutSchema = z.object({
   startedAt: z.string().datetime(), completedAt: z.string().datetime().nullable(),
   revision: z.number().int().nonnegative(),
   timer: timerSchema.optional(),
-  exercises: z.array(z.object({ catalogId: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/).optional(), machineId: z.string().uuid().optional(), blockId: z.string().uuid().optional(), machineDefault: z.literal(true).optional(), machineSelectedAt: z.number().int().nonnegative().optional(), id: z.string().uuid(), name: z.string().trim().min(1).max(80), setup: z.string().trim().min(1).max(80).optional(), sets: z.array(setSchema).max(30) }).refine(e => (!e.machineId || !!e.setup) && (!(e.machineDefault || e.machineSelectedAt !== undefined) || !!e.machineId) && !(e.machineDefault && e.machineSelectedAt !== undefined), { message: "Invalid machine selection metadata." })).max(30),
+  exercises: z.array(z.object({ catalogId: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/).optional(), machineId: z.string().uuid().optional(), blockId: z.string().uuid().optional(), machineDefault: z.literal(true).optional(), machineSelectedAt: z.number().int().nonnegative().optional(), kind: z.enum(["bodyweight", "time"]).optional(), id: z.string().uuid(), name: z.string().trim().min(1).max(80), setup: z.string().trim().min(1).max(80).optional(), sets: z.array(setSchema).max(30) }).refine(e => (!e.machineId || !!e.setup) && (!(e.machineDefault || e.machineSelectedAt !== undefined) || !!e.machineId) && !(e.machineDefault && e.machineSelectedAt !== undefined), { message: "Invalid machine selection metadata." })).max(30),
 }).refine(w => {
   const anchors = new Map<string, { index:number; catalogId?:string; name:string }>();
   for(const [i,e] of w.exercises.entries()) {
@@ -39,11 +39,19 @@ export type LiftSet = Exercise["sets"][number];
 export const newWorkoutSet = (): LiftSet => ({ id: crypto.randomUUID(), weight: "", reps: "", done: false });
 export const nextSetType = (t?: LiftSet["type"]): LiftSet["type"] | undefined => !t || t === "normal" ? "warmup" : t === "warmup" ? "drop" : t === "drop" ? "failure" : undefined;
 export const setTypeTag = (t?: LiftSet["type"]) => t === "warmup" ? "W" : t === "drop" ? "D" : t === "failure" ? "F" : "";
-export const isLoggedSet = (s: LiftSet) => s.weight.trim() !== "" && /^\d+(\.\d*)?$|^\.\d+$/.test(s.weight) && Number(s.weight) >= 0 && Number(s.weight) <= 2000 && /^\d+$/.test(s.reps) && Number(s.reps) >= 1 && Number(s.reps) <= 1000;
+export const isLoggedSet = (s: LiftSet) => s.weight.trim() !== "" && /^\d+(\.\d*)?$|^\.\d+$/.test(s.weight) && Number(s.weight) >= 0 && Number(s.weight) <= 2000 && /^\d+$/.test(s.reps) && Number(s.reps) >= 1 && Number(s.reps) <= 86400;
 export const logEnteredSets = (w: Workout): Workout => ({ ...w, exercises: w.exercises.map(e => ({ ...e, sets: e.sets.map(s => ({ ...s, done: isLoggedSet(s) })) })) });
-export const exerciseNames = ["Bench press (barbell)", "Incline bench press (dumbbell)", "Chest press (machine)", "Cable fly", "Push-up", "Lat pulldown", "Seated cable row", "Bent-over row (barbell)", "One-arm row (dumbbell)", "Pull-up", "Shoulder press (dumbbell)", "Shoulder press (machine)", "Lateral raise (dumbbell)", "Lateral raise (cable)", "Reverse fly", "Face pull", "Biceps curl (dumbbell)", "Incline curl (dumbbell)", "Hammer curl", "Preacher curl", "Triceps pushdown", "Overhead triceps extension", "Squat (barbell)", "Leg press", "Romanian deadlift", "Deadlift (barbell)", "Leg extension", "Seated leg curl", "Lying leg curl", "Bulgarian split squat", "Hip thrust", "Standing calf raise", "Seated calf raise", "Cable crunch"];
+export const exerciseNames = ["Dead hang", "Plank", "Bench press (barbell)", "Incline bench press (dumbbell)", "Chest press (machine)", "Cable fly", "Push-up", "Lat pulldown", "Seated cable row", "Bent-over row (barbell)", "One-arm row (dumbbell)", "Pull-up", "Shoulder press (dumbbell)", "Shoulder press (machine)", "Lateral raise (dumbbell)", "Lateral raise (cable)", "Reverse fly", "Face pull", "Biceps curl (dumbbell)", "Incline curl (dumbbell)", "Hammer curl", "Preacher curl", "Triceps pushdown", "Overhead triceps extension", "Squat (barbell)", "Leg press", "Romanian deadlift", "Deadlift (barbell)", "Leg extension", "Seated leg curl", "Lying leg curl", "Bulgarian split squat", "Hip thrust", "Standing calf raise", "Seated calf raise", "Cable crunch"];
 export const completedSets = (w: Workout) => w.exercises.flatMap(e => e.sets.filter(s => w.completedAt ? s.done : isLoggedSet(s)));
-export const volume = (w: Workout) => completedSets(w).filter(s => s.type !== "warmup").reduce((n, s) => n + Number(s.weight) * Number(s.reps), 0);
+/** Only weight x reps exercises add to volume. Bodyweight and timed sets store weight "0" and count as sets only. */
+export const volume = (w: Workout) => w.exercises.filter(e => !e.kind).flatMap(e => e.sets.filter(s => (w.completedAt ? s.done : isLoggedSet(s)) && s.type !== "warmup")).reduce((n, s) => n + Number(s.weight) * Number(s.reps), 0);
+export type ExerciseKind = "weight" | "bodyweight" | "time";
+export const KIND_LABEL: Record<ExerciseKind, string> = { weight: "Weight × reps", bodyweight: "Bodyweight reps", time: "Time (seconds)" };
+/** Stored on an exercise only when it is not weight x reps, so older data is unchanged. */
+export const kindOf = (e: { kind?: "bodyweight" | "time" }): ExerciseKind => e.kind ?? "weight";
+export const inferKind = (name: string): ExerciseKind => /\b(dead[\s-]*hang|plank|wall[\s-]*sit|hollow[\s-]*hold|l[\s-]*sit)\b/i.test(name) ? "time" : "weight";
+export const fmtDuration = (sec: number) => sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : `${sec} s`;
+export const fmtSet = (kind: ExerciseKind, s: { weight: string; reps: string }) => kind === "time" ? fmtDuration(Number(s.reps) || 0) : kind === "bodyweight" ? `${s.reps} reps` : `${s.weight} kg × ${s.reps}`;
 export const WORKOUT_TEMPLATES = Object.freeze([
   Object.freeze({ id: "chest-side-delts-biceps", name: "Chest / Side Delts / Biceps" }),
   Object.freeze({ id: "legs", name: "Legs" }),

@@ -6,7 +6,7 @@ import { EQUIPMENT, clusterNames, movementKey, parseExerciseName, type Equipment
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 // Per-user catalog: every query is scoped by owner_id. Initialization is explicit POST, separate from schema migrations.
 async function readCatalog(owner: string) {
-  const rows = await database().prepare("SELECT id, name, normalized_key, movement, equipment, note FROM exercise_catalog WHERE owner_id = ? ORDER BY name LIMIT 2001").bind(owner).all<CatalogExercise>();
+  const rows = await database().prepare("SELECT id, name, normalized_key, movement, equipment, note, kind FROM exercise_catalog WHERE owner_id = ? ORDER BY name LIMIT 2001").bind(owner).all<CatalogExercise>();
   if (rows.results.length > 2000) throw new Error("Catalog capacity exceeded");
   return rows.results;
 }
@@ -60,6 +60,12 @@ export async function POST(request: Request) {
       await database().prepare("UPDATE exercise_catalog SET note = ? WHERE id = ? AND owner_id = ?").bind(body.note.trim() || null, body.catalogId, owner).run();
       return json({ exercises: await readCatalog(owner) });
     }
+    if (body.action === "set-kind") {
+      if (typeof body.catalogId !== "string" || !["weight", "bodyweight", "time"].includes(body.kind)) return json({ error: "Invalid type." }, 400);
+      if (!catalog.some(c => c.id === body.catalogId)) return json({ error: "Exercise not found." }, 404);
+      await database().prepare("UPDATE exercise_catalog SET kind = ? WHERE id = ? AND owner_id = ?").bind(body.kind, body.catalogId, owner).run();
+      return json({ exercises: await readCatalog(owner) });
+    }
     if (body.action === "set-equipment") {
       const eq = body.equipment as Equipment;
       if (typeof body.catalogId !== "string" || !EQUIPMENT.includes(eq)) return json({ error: "Invalid equipment." }, 400);
@@ -77,9 +83,9 @@ export async function POST(request: Request) {
     const similar = matches.filter(m => m.similar).map(m => m.exercise);
     if (similar.length && body.confirmDifferent !== true) return json({ error: "Similar exercises already exist. Review these before creating a different exercise.", suggestions: similar }, 409);
     if (catalog.length >= 2000) return json({ error: "Exercise database is full. Please review existing exercises." }, 409);
-    const inserted = await database().prepare("INSERT INTO exercise_catalog (id, name, normalized_key, owner_id) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id, name, normalized_key").bind(crypto.randomUUID(), name, key, owner).first<CatalogExercise>();
+    const inserted = await database().prepare("INSERT INTO exercise_catalog (id, name, normalized_key, owner_id, kind) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id, name, normalized_key, kind").bind(crypto.randomUUID(), name, key, owner, body.kind === "bodyweight" || body.kind === "time" ? body.kind : null).first<CatalogExercise>();
     // A racing exact creation reuses the unique canonical row.
-    const exercise = inserted ?? await database().prepare("SELECT id, name, normalized_key FROM exercise_catalog WHERE normalized_key = ? AND owner_id = ?").bind(key, owner).first<CatalogExercise>();
+    const exercise = inserted ?? await database().prepare("SELECT id, name, normalized_key, kind FROM exercise_catalog WHERE normalized_key = ? AND owner_id = ?").bind(key, owner).first<CatalogExercise>();
     return json({ exercise, reused: !inserted });
   } catch { return json({ error: "Exercise could not be saved. Your search is kept; please retry." }, 503); }
 }

@@ -59,8 +59,8 @@ export function EditWorkout({ workout, onSaved, onClose }: { workout: Workout; o
             <input aria-label={`${e.name} set ${i + 1} weight in kg`} inputMode="decimal" type="text" autoComplete="off" placeholder="0" value={s.weight} maxLength={10} disabled={busy}
               onChange={ev => { if (/^\d*(\.\d*)?$/.test(ev.target.value) && (ev.target.value === "" || Number(ev.target.value) <= 2000)) patchExercise(e.id, x => ({ ...x, sets: x.sets.map(v => v.id === s.id ? { ...v, weight: ev.target.value } : v) })); }} />
             <span className="muted">kg ×</span>
-            <input aria-label={`${e.name} set ${i + 1} reps`} inputMode="numeric" type="text" autoComplete="off" placeholder="0" value={s.reps} maxLength={4} disabled={busy}
-              onChange={ev => { if (/^\d*$/.test(ev.target.value) && Number(ev.target.value) <= 1000) patchExercise(e.id, x => ({ ...x, sets: x.sets.map(v => v.id === s.id ? { ...v, reps: ev.target.value } : v) })); }} />
+            <input aria-label={`${e.name} set ${i + 1} reps`} inputMode="numeric" type="text" autoComplete="off" placeholder="0" value={s.reps} maxLength={5} disabled={busy}
+              onChange={ev => { if (/^\d*$/.test(ev.target.value) && Number(ev.target.value) <= 86400) patchExercise(e.id, x => ({ ...x, sets: x.sets.map(v => v.id === s.id ? { ...v, reps: ev.target.value } : v) })); }} />
             {!isLoggedSet(s) && (s.weight || s.reps) ? <span className="muted edit-incomplete">incomplete</span> : null}
             <button type="button" className="remove-set" aria-label={`Remove ${e.name} set ${i + 1}`} disabled={busy} onClick={() => patchExercise(e.id, x => ({ ...x, sets: x.sets.filter(v => v.id !== s.id) }))}><X size={13} /></button>
           </div>)}

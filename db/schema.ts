@@ -10,7 +10,7 @@ export const workouts = sqliteTable("workouts", {
 export const exerciseCatalog = sqliteTable("exercise_catalog", {
   id: text("id").primaryKey(), name: text("name").notNull(),
   normalizedKey: text("normalized_key").notNull(),
-  movement: text("movement"), equipment: text("equipment"), note: text("note"), ownerId: text("owner_id"),
+  movement: text("movement"), equipment: text("equipment"), note: text("note"), ownerId: text("owner_id"), kind: text("kind"),
 }, t => []); // per-owner unique key: raw index exercise_catalog_owner_name_unique (migration 0005)
 
 // Durable UUID retirement, not workout content. Never prune during normal use.

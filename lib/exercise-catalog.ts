@@ -17,7 +17,7 @@ function distance(a: string, b: string) {
   }
   return row[b.length];
 }
-export type CatalogExercise = { id: string; name: string; normalized_key: string; movement?: string | null; equipment?: string | null; note?: string | null };
+export type CatalogExercise = { id: string; name: string; normalized_key: string; movement?: string | null; equipment?: string | null; note?: string | null; kind?: string | null };
 export function exerciseMatches(query: string, catalog: CatalogExercise[]) {
   const key = exerciseKey(query);
   if (!key) return catalog.map(exercise => ({ exercise, score: 0, exact: false, similar: false }));
