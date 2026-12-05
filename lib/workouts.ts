@@ -38,6 +38,14 @@ export type Exercise = Workout["exercises"][number];
 export type LiftSet = Exercise["sets"][number];
 export const newWorkoutSet = (): LiftSet => ({ id: crypto.randomUUID(), weight: "", reps: "", done: false });
 export const nextSetType = (t?: LiftSet["type"]): LiftSet["type"] | undefined => !t || t === "normal" ? "warmup" : t === "warmup" ? "drop" : t === "drop" ? "failure" : undefined;
+/** Strong/Hevy style labels: warm-up, drop and failure sets show W, D or F and take no number. Working sets count 1, 2, 3. */
+export const setLabels = (sets: { type?: LiftSet["type"] }[]): string[] => { let n = 0; return sets.map(s => setTypeTag(s.type) || String(++n)); };
+/** The previous session's set that lines up with set i: same kind (W/D/F or working) and same position within that kind. */
+export function matchPrior<T extends { type?: LiftSet["type"] }>(current: { type?: LiftSet["type"] }[], i: number, prior?: T[]): T | undefined {
+  if (!prior) return undefined; const kind = (t?: LiftSet["type"]) => t && t !== "normal" ? t : "normal";
+  const k = kind(current[i].type); const nth = current.slice(0, i).filter(v => kind(v.type) === k).length;
+  return prior.filter(v => kind(v.type) === k)[nth];
+}
 export const setTypeTag = (t?: LiftSet["type"]) => t === "warmup" ? "W" : t === "drop" ? "D" : t === "failure" ? "F" : "";
 export const isLoggedSet = (s: LiftSet) => s.weight.trim() !== "" && /^\d+(\.\d*)?$|^\.\d+$/.test(s.weight) && Number(s.weight) >= 0 && Number(s.weight) <= 2000 && /^\d+$/.test(s.reps) && Number(s.reps) >= 1 && Number(s.reps) <= 86400;
 export const logEnteredSets = (w: Workout): Workout => ({ ...w, exercises: w.exercises.map(e => ({ ...e, sets: e.sets.map(s => ({ ...s, done: isLoggedSet(s) })) })) });

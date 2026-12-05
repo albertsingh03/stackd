@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, LoaderCircle, Plus, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { isLoggedSet, logEnteredSets, newWorkoutSet, nextSetType, setTypeTag, type Exercise, type Workout } from "@/lib/workouts";
+import { setLabels, isLoggedSet, logEnteredSets, newWorkoutSet, nextSetType, setTypeTag, type Exercise, type Workout } from "@/lib/workouts";
 import { machineLabel } from "@/lib/private-training-reference";
 import { machineName, useMachineStore } from "@/lib/machine-store";
 
@@ -55,7 +55,7 @@ export function EditWorkout({ workout, onSaved, onClose }: { workout: Workout; o
             </select>
           </label>
           {e.sets.map((s, i) => <div className="edit-set-row" key={s.id}>
-            <button type="button" className={`set-number set-type-button set-type-${s.type ?? "normal"}`} disabled={busy} aria-label={`Set ${i + 1} type: ${s.type ?? "normal"}. Tap to change`} onClick={() => { const t = nextSetType(s.type); patchExercise(e.id, x => ({ ...x, sets: x.sets.map(v => v.id === s.id ? { ...v, type: t } : v) })); }}>{setTypeTag(s.type) || i + 1}</button>
+            <button type="button" className={`set-number set-type-button set-type-${s.type ?? "normal"}`} disabled={busy} aria-label={`Set ${i + 1} type: ${s.type ?? "normal"}. Tap to change`} onClick={() => { const t = nextSetType(s.type); patchExercise(e.id, x => ({ ...x, sets: x.sets.map(v => v.id === s.id ? { ...v, type: t } : v) })); }}>{setLabels(e.sets)[i]}</button>
             <input aria-label={`${e.name} set ${i + 1} weight in kg`} inputMode="decimal" type="text" autoComplete="off" placeholder="0" value={s.weight} maxLength={10} disabled={busy}
               onChange={ev => { if (/^\d*(\.\d*)?$/.test(ev.target.value) && (ev.target.value === "" || Number(ev.target.value) <= 2000)) patchExercise(e.id, x => ({ ...x, sets: x.sets.map(v => v.id === s.id ? { ...v, weight: ev.target.value } : v) })); }} />
             <span className="muted">kg ×</span>
