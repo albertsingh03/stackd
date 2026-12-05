@@ -43,7 +43,7 @@ export const isLoggedSet = (s: LiftSet) => s.weight.trim() !== "" && /^\d+(\.\d*
 export const logEnteredSets = (w: Workout): Workout => ({ ...w, exercises: w.exercises.map(e => ({ ...e, sets: e.sets.map(s => ({ ...s, done: isLoggedSet(s) })) })) });
 export const exerciseNames = ["Bench press (barbell)", "Incline bench press (dumbbell)", "Chest press (machine)", "Cable fly", "Push-up", "Lat pulldown", "Seated cable row", "Bent-over row (barbell)", "One-arm row (dumbbell)", "Pull-up", "Shoulder press (dumbbell)", "Shoulder press (machine)", "Lateral raise (dumbbell)", "Lateral raise (cable)", "Reverse fly", "Face pull", "Biceps curl (dumbbell)", "Incline curl (dumbbell)", "Hammer curl", "Preacher curl", "Triceps pushdown", "Overhead triceps extension", "Squat (barbell)", "Leg press", "Romanian deadlift", "Deadlift (barbell)", "Leg extension", "Seated leg curl", "Lying leg curl", "Bulgarian split squat", "Hip thrust", "Standing calf raise", "Seated calf raise", "Cable crunch"];
 export const completedSets = (w: Workout) => w.exercises.flatMap(e => e.sets.filter(s => w.completedAt ? s.done : isLoggedSet(s)));
-export const volume = (w: Workout) => completedSets(w).reduce((n, s) => n + Number(s.weight) * Number(s.reps), 0);
+export const volume = (w: Workout) => completedSets(w).filter(s => s.type !== "warmup").reduce((n, s) => n + Number(s.weight) * Number(s.reps), 0);
 export const WORKOUT_TEMPLATES = Object.freeze([
   Object.freeze({ id: "chest-side-delts-biceps", name: "Chest / Side Delts / Biceps" }),
   Object.freeze({ id: "legs", name: "Legs" }),
