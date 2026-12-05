@@ -459,7 +459,7 @@ button.thumb-empty:hover { color:var(--primary); }
   /* compact machine row: one line */
   .machine-row-wrap { display:flex; align-items:center; gap:8px; }
   .machine-row { min-height:44px; padding:6px 12px; border-radius:12px; }
-  .machine-row-text small { display:none; }
+  .machine-row-text small { display:block; font-size:10px; }
   .machine-row-text b { font-size:14px; color:#c3cec4; font-weight:550; }
   .ex-title-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
   .exercise-header { margin-bottom:6px; }
@@ -516,3 +516,12 @@ button.thumb-empty:hover { color:var(--primary); }
 .account-row .sheet-text { display:flex; flex-direction:column; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .account-row .muted { font-size:12px; color:#8f988f; }
 .account-row .secondary-button { min-height:44px; text-decoration:none; flex-shrink:0; }
+
+.drag-handle { min-width:44px; min-height:44px; margin:-8px -4px -8px -12px; padding:0; }
+.reorder-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; margin:0 0 10px; border:1px dashed #2e352e; border-radius:12px; background:none; color:var(--primary); font-size:14px; font-weight:600; }
+.reorder-list { display:flex; flex-direction:column; gap:8px; padding-bottom:20px; }
+.reorder-row { display:flex; align-items:center; gap:10px; background:#181c19; border:1px solid #2e352e; border-radius:12px; padding:6px 8px 6px 14px; min-height:56px; }
+.reorder-row b { flex:1; min-width:0; font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+.reorder-num { width:22px; color:#8f988f; font-size:13px; }
+.reorder-btn { width:48px; height:48px; display:grid; place-items:center; border-radius:10px; border:1px solid #2e352e; background:#0f1210; color:var(--primary); }
+.reorder-btn:disabled { opacity:.3; }

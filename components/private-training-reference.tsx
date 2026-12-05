@@ -74,20 +74,20 @@ export function ExerciseDetails({ exercise, catalogId, equipment, note, knownMac
     <div className="ex-head">
       <div className="ex-title-row"><h2>{parsed.movement}</h2>
         {frozen ? (eq && <span className="chip">{equipmentLabel(eq)}</span>) :
-          <button type="button" className={"chip chip-button" + (eq ? "" : " chip-missing")} onClick={() => setSheet("equipment")} aria-label={eq ? `Equipment: ${equipmentLabel(eq)}. Change` : "Set equipment type"}>{eq ? equipmentLabel(eq) : "Set equipment"}</button>}
+          <button type="button" className={"chip chip-button" + (eq ? "" : " chip-missing")} onClick={() => setSheet("equipment")} aria-label={eq ? `Equipment: ${equipmentLabel(eq)}. Change` : "Add equipment type: barbell, dumbbell, cable, machine and so on"}>{eq ? equipmentLabel(eq) : "+ Equipment type"}</button>}
       </div>
       {frozen
         ? <div className="machine-row machine-row-static"><MachineThumbnail id={exercise.machineId} label={variant} size={40} /><span className="machine-row-text"><small>Machine</small><b>{variant || "No machine"}</b><i>Earlier sets</i></span></div>
         : <div className="machine-row-wrap">
             <MachineThumbnail id={exercise.machineId} label={variant} size={48} onAddPhoto={() => setSheet("machine")} />
             <button type="button" className="machine-row" onClick={() => setSheet("machine")} aria-label={`${parsed.movement} machine${variant ? ": " + variant : ""}. Change`}>
-              <span className="machine-row-text"><small>Machine</small><b>{variant || "Tap to choose"}</b></span><ChevronDown size={18} aria-hidden="true" />
+              <span className="machine-row-text"><small>Machine (optional)</small><b>{variant || "None chosen. Tap to pick"}</b></span><ChevronDown size={18} aria-hidden="true" />
             </button>
           </div>}
     </div>
 
     <Drawer open={sheet === "equipment"} onOpenChange={v => { if (!v) close(); }}>
-      <DrawerContent className="sheet"><DrawerHeader><DrawerTitle>Equipment type</DrawerTitle><DrawerDescription>What kind of equipment is {parsed.movement}? Machine variants are chosen separately.</DrawerDescription></DrawerHeader>
+      <DrawerContent className="sheet"><DrawerHeader><DrawerTitle>Equipment type</DrawerTitle><DrawerDescription>What do you use for {parsed.movement}? Pick one: barbell, dumbbell, cable, machine and so on. A specific machine is chosen separately.</DrawerDescription></DrawerHeader>
         <div className="sheet-body chip-grid">{EQUIPMENT.map(e => <button key={e} type="button" className={"chip-choice" + (e === eq ? " on" : "")} disabled={busy} onClick={async () => { setBusy(true); const ok = onEquipment ? await onEquipment(e) : false; setBusy(false); if (ok) close(); else setError("Could not save. Try again."); }}>{e === eq && <Check size={16} />} {equipmentLabel(e)}</button>)}</div>
         {error && <p role="alert" className="sheet-error">{error}</p>}
       </DrawerContent>

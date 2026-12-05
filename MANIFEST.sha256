@@ -5,7 +5,7 @@ dff0d59962da92668d6be5200b585b63ae9a9f9b9643e656f12556642e7bdc2c  ./.openai/host
 8fef1f22b3f6ac7cc246480343425bbad6e438200f4bc22263e0effb3402d7fe  ./app/api/machines/route.ts
 0e8f0eebf998460350ed9efb2c902cd02d4dfad09f7798e051bf86b4a1a63831  ./app/api/workouts/route.ts
 4265a2e7c2dcb3a6f4b7026f762bf5b6e4caec76cc13c0a45987ee9a9f2e42cc  ./app/chatgpt-auth.ts
-ac1da92593fd894690bc171f86095c41a31a40eb82bbb061d809f79223aee13d  ./app/globals.css
+f6b7589b4a6bcb3dccd0ae6cd76601eda2f6afad3ffa0f187931d4fc74de5e88  ./app/globals.css
 b43060754465c694efe8c02847d8af3dd4483350ad24917d5b5915862f3d75f3  ./app/layout.tsx
 6c28988ea57617b01165ca13a90ade94d8dc8d9ed2597cd3014cd84f8a6726f0  ./app/page.tsx
 7de1e115d165f176e68f962acdb809b5ab8d8ae78d3981e0701392b2ac50c713  ./build/sites-vite-plugin.LICENSE
@@ -16,7 +16,7 @@ c0acc78129a991880601d538bdcfde73b77f1e5cfa96066f19dd4f3535f02a52  ./components/e
 90e641ab690d6a657caee66eb8bff7452f6e214a1e91f691a14f06cb71c30fdc  ./components/exercise-review.tsx
 1d4e3ea5c1db97e5b05704747760fc28fbee6e7ce600010f4e512e88512e7263  ./components/machine-thumbnail.tsx
 b7192e3ea306ffa9ceb54bd1ce4019a74ff674d5057174476ffd0ffc56b23ce0  ./components/machines-manager.tsx
-17202efd4ac1679f453f62300a6c86b9ffd51e26867f25baa6b9aa3c53c8f8c9  ./components/private-training-reference.tsx
+4c54124a6724f77a8821f6da80be3ffb8dc402407a10e1b3aa3129cead4c165d  ./components/private-training-reference.tsx
 a4f153089ba886dfcf73fac26b5c01ca933fa12fbe88df6fb723912bfffdfbb0  ./components/ui/accordion.tsx
 9a8d950f2b9b4352d5ebb762fb44d5c28c2d353aa29712071973656a8736e311  ./components/ui/alert-dialog.tsx
 2cc59b5f7bda91c1670884b1bf46bfc8a2a6f226cef184f5762acc037188885b  ./components/ui/alert.tsx
@@ -78,7 +78,7 @@ ba48dd5be5a6a1378bd4e011028654b5bf419f1e7d20ee4b9f8330c1264e7239  ./components/u
 69f643e889e933f05c1439084480d8646f66a161c7d1cf0730ee926382ade35e  ./components/ui/toggle-group.tsx
 ba4d0b0a2b2fee75dc36dfc19e32082e721024b919050c97fd5dc70faa924e16  ./components/ui/toggle.tsx
 a0784eb77831a799fad7991df4f1b666f876201565a80175e1aa68733574a2e4  ./components/ui/tooltip.tsx
-9580c18e01ca610c5f5bcbf5bd894e8df58bae3ae1ab98cb1b2849d6add4b574  ./components/workout-app.tsx
+2441eb7a8ab6888c0b05bb71c28c69cfa3bfd0e28a388a9729099b8082514349  ./components/workout-app.tsx
 dc7610b00b918e0ffff1360a63626f16655ced3064b2eaf96095a4101fb14bcd  ./db/index.ts
 27267bbcf8a151b2848f292ad5db79b5b3016a08cfcfc161f06259550ab0233a  ./db/raw.ts
 32bc11f8c40c8d73697fc56568345276228451831d1a33849e0d71441ea284b9  ./db/schema.ts
