@@ -545,3 +545,23 @@ button.thumb-empty:hover { color:var(--primary); }
 .rest-timer, .rest-timer span { white-space:nowrap; }
 .rest-over { font-size:17px; padding:12px 18px; gap:8px; }
 .rest-over strong { font-size:24px; }
+
+.edit-routines { border-style:dashed; color:#8f988f; }
+.routine-list, .routine-edit { display:flex; flex-direction:column; gap:8px; padding-bottom:24px; }
+.routine-pick { display:flex; flex-direction:column; gap:2px; text-align:left; background:#181c19; border:1px solid #2e352e; border-radius:12px; padding:12px 14px; min-height:60px; color:var(--foreground); }
+.routine-pick b { font-size:15px; } .routine-pick small { font-size:12px; color:#8f988f; }
+.routine-new { display:flex; gap:8px; margin-top:6px; } .routine-new input { flex:1; min-width:0; min-height:48px; padding:0 12px; border-radius:12px; border:1px solid #2e352e; background:#0f1210; color:var(--foreground); font-size:16px; }
+.routine-suggest { display:flex; flex-wrap:wrap; gap:8px; } .routine-suggest button { padding:10px 14px; min-height:44px; border-radius:999px; border:1px solid #2e352e; background:#181c19; color:var(--primary); font-size:14px; }
+.routine-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; } .routine-actions .danger { color:#ff6b72; }
+.routine-name { display:flex; flex-direction:column; gap:4px; } .routine-name small { font-size:11px; letter-spacing:1.2px; color:#8f988f; } .routine-name input { min-height:48px; padding:0 12px; border-radius:12px; border:1px solid #2e352e; background:#0f1210; color:var(--foreground); font-size:16px; }
+.routine-empty { color:#8f988f; font-size:14px; }
+
+/* v25: press-and-hold reorder */
+.exercise-header { -webkit-touch-callout:none; touch-action:pan-y; }
+.exercise-header button, .exercise-header input { -webkit-touch-callout:default; }
+.reorder-row { touch-action:pan-y; -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; background:#181c19; }
+.reorder-row .drag-handle { margin:0 -4px 0 -8px; min-width:40px; min-height:48px; }
+.reorder-row.lifting, .exercise-card:has(.drag-handle.dragging) { border-color:var(--primary); }
+body.sorting .exercise-card { max-height:78px; overflow:hidden; }
+body.sorting .exercise-card > * { pointer-events:none; }
+.exercise-card { -webkit-touch-callout:none; }
