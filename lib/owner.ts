@@ -3,8 +3,8 @@ import { env } from "cloudflare:workers";
 // sign-in method (e.g. "local:<uuid>" for email/password) can be added later without changing any table.
 export const OWNER_ID_HEADER = "oai-authenticated-user-id";
 const EMAIL_HEADER = "oai-authenticated-user-email";
-// Only this account may claim the rows that existed before accounts were added.
-const LEGACY_CLAIMANT = "albert31082021@yahoo.com";
+// The account allowed to claim pre-account rows is set via the STACKD_LEGACY_CLAIMANT env var at deploy time; never hardcode a real address in source.
+const LEGACY_CLAIMANT = "";
 type Db = { prepare(q: string): { bind(...v: unknown[]): { first<T>(): Promise<T | null> } }; batch(s: unknown[]): Promise<unknown[]> };
 export const unauthorized = () => Response.json({ error: "Sign in with ChatGPT to use Stackd.", signIn: "/signin-with-chatgpt" }, { status: 401, headers: { "Cache-Control": "no-store" } });
 export async function resolveOwner(request: Request, db: Db): Promise<string | null> {

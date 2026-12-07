@@ -121,21 +121,21 @@ withServer('legacy data is claimed only by the owner account on first sign-in', 
   assert.deepEqual((await (await s.request('/api/machines', { user: B })).json()).machines, []);
   assert.equal(s.row(legacy.id).owner_id, null);
   // The owner signs in (email matches): everything is theirs, unchanged
-  const owner = { 'oai-authenticated-user-id': 'albert-id', 'oai-authenticated-user-email': 'Albert31082021@yahoo.com' };
+  const owner = { 'oai-authenticated-user-id': 'legacy-owner-id', 'oai-authenticated-user-email': 'Owner@example.com' };
   const mine = await (await s.request('/api/workouts', { user: null, headers: owner })).json();
   assert.deepEqual(mine.workouts.map(w => w.name), ['Legacy session']);
-  assert.equal(s.row(legacy.id).owner_id, 'chatgpt:albert-id');
+  assert.equal(s.row(legacy.id).owner_id, 'chatgpt:legacy-owner-id');
   assert.equal(s.row(legacy.id).revision, 3);
-  assert.equal(s.sql.prepare("SELECT owner_id FROM machines").get().owner_id, 'chatgpt:albert-id');
-  assert.equal(s.sql.prepare("SELECT owner_id FROM exercise_catalog").get().owner_id, 'chatgpt:albert-id');
+  assert.equal(s.sql.prepare("SELECT owner_id FROM machines").get().owner_id, 'chatgpt:legacy-owner-id');
+  assert.equal(s.sql.prepare("SELECT owner_id FROM exercise_catalog").get().owner_id, 'chatgpt:legacy-owner-id');
   assert.equal(s.sql.prepare("SELECT count(*) n FROM migration_log WHERE kind = 'legacy-claim'").get().n, 1);
   // Claim is one-time: repeat sign-ins do not log again, and a later user still sees nothing
   await s.request('/api/workouts', { user: null, headers: owner });
   assert.equal(s.sql.prepare("SELECT count(*) n FROM migration_log WHERE kind = 'legacy-claim'").get().n, 1);
   assert.deepEqual((await (await s.request('/api/workouts', { user: B })).json()).workouts, []);
   // Someone claiming the owner's email in a header without matching legacy rows left cannot take over claimed data
-  assert.equal((await s.request('/api/workouts', { user: 'someone-else', headers: { 'oai-authenticated-user-id': 'someone-else', 'oai-authenticated-user-email': 'albert31082021@yahoo.com' } })).status, 200);
-  assert.equal(s.row(legacy.id).owner_id, 'chatgpt:albert-id');
+  assert.equal((await s.request('/api/workouts', { user: 'someone-else', headers: { 'oai-authenticated-user-id': 'someone-else', 'oai-authenticated-user-email': 'owner@example.com' } })).status, 200);
+  assert.equal(s.row(legacy.id).owner_id, 'chatgpt:legacy-owner-id');
 });
 
 withServer('future sign-in methods: a "local:" owner is invisible to ChatGPT users and needs no schema change', async (s, c) => {
