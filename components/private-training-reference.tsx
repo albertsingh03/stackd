@@ -56,7 +56,7 @@ export function ExerciseDetails({ exercise, catalogId, equipment, note, knownMac
     const file = e.currentTarget.files?.[0]; e.currentTarget.value = "";
     if (!file) return;
     setBusy(true); setError("");
-    try { setPhoto(await compressPhoto(file)); } catch (err) { setError(err instanceof Error ? err.message : "Could not use that photo."); } finally { setBusy(false); }
+    try { setPhoto(await compressPhoto(file)); } catch (err) { setError((err instanceof Error ? err.message : "Could not use that photo.") + " You can still save without a photo."); } finally { setBusy(false); }
   }
   async function create(confirmDifferent = false) {
     if (!draft.name.trim() || locked) return;

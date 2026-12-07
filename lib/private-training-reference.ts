@@ -111,7 +111,7 @@ export async function compressPhoto(file: File): Promise<Photo> {
   try {
     const img = new Image();
     img.src = url;
-    await img.decode();
+    await Promise.race([img.decode(), new Promise((_, reject) => setTimeout(() => reject(new Error("This image could not be resized safely.")), 10_000))]);
     if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth * img.naturalHeight > 50_000_000)
       throw new Error("This image could not be resized safely.");
     const attempt = (max: number, quality: number) => {
