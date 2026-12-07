@@ -114,7 +114,7 @@ export async function compressPhoto(file: File): Promise<Photo> {
     await img.decode();
     if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth * img.naturalHeight > 50_000_000)
       throw new Error("This image could not be resized safely.");
-    const make = (max: number, quality: number, limit: number) => {
+    const attempt = (max: number, quality: number) => {
       const canvas = document.createElement("canvas");
       const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
       canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
@@ -123,10 +123,16 @@ export async function compressPhoto(file: File): Promise<Photo> {
       if (!ctx) throw new Error("Image resizing is not available here.");
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const result = canvas.toDataURL("image/jpeg", quality);
-      if (result.length > limit) throw new Error("The compressed photo is too large for Stackd.");
-      return result;
+      return canvas.toDataURL("image/jpeg", quality);
     };
-    return photoSchema.parse({ thumb: make(104, .65, 28_000), full: make(800, .65, 220_000) });
+    const make = (limit: number, steps: [number, number][]) => {
+      let result = "";
+      for (const [max, quality] of steps) {
+        result = attempt(max, quality);
+        if (result.length <= limit) return result;
+      }
+      throw new Error("The compressed photo is too large for Stackd. Try cropping it first.");
+    };
+    return photoSchema.parse({ thumb: make(28_000, [[104, .65], [104, .5], [88, .45], [72, .4]]), full: make(220_000, [[800, .65], [800, .5], [640, .45], [512, .4]]) });
   } finally { URL.revokeObjectURL(url); }
 }
