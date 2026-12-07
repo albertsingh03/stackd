@@ -23,7 +23,6 @@ Gym apps ask for too much tapping between sets. The useful loop is short: pick t
 
 ## Results
 
-- Full logging loop (open, log a set, see history) runs in a few seconds per set.
 - Automated tests cover catalog matching, exercise kinds, set numbering, ownership isolation and migrations.
 
 ## Status
