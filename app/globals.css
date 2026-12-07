@@ -572,6 +572,8 @@ body.sorting .exercise-card > * { pointer-events:none; }
 .bw-cell { display:grid; place-items:center; min-height:44px; border-radius:10px; border:1px dashed #2e352e; color:#8f988f; font-size:13px; font-weight:700; letter-spacing:.06em; }
 .stopwatch-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 6px; border-radius:10px; border:1px solid var(--primary); background:#0f1d22; color:var(--primary); font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; }
 .stopwatch-btn.running { background:var(--primary); color:#031014; }
+.stopwatch-btn.compact { min-height:30px; padding:0 8px; font-size:12px; border-radius:8px; }
+.wt-cell { display:flex; flex-direction:column; gap:4px; align-items:stretch; }
 .stopwatch-btn:disabled { opacity:.4; }
 .kind-pick { display:flex; gap:6px; margin:8px 0; flex-wrap:wrap; }
 .kind-pick button { flex:1 1 30%; min-height:44px; padding:6px 8px; border:1px solid #2e352e; border-radius:10px; background:#121612; color:#c9d1c9; font-size:13px; font-weight:600; }
