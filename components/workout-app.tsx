@@ -58,7 +58,8 @@ export default function WorkoutApp({ account }: { account?: Account }) {
   const catalogLock = useRef(false);
   const [confirmDifferent, setConfirmDifferent] = useState(false);
   const [removeEntry, setRemoveEntry] = useState<{ exerciseId: string; setId?: string } | null>(null);
-  const matches = exerciseMatches(customName, catalog);
+  // Fuzzy-matching the full catalog is expensive: only compute while the picker is open, and memoize per query/catalog.
+  const matches = useMemo(() => picker ? exerciseMatches(customName, catalog) : [], [picker, customName, catalog]);
   const exactMatch = matches.some(m => m.exact);
   const similarMatches = matches.filter(m => m.similar && !m.exact);
   const applyCatalog = useCallback((result: { exercises: CatalogExercise[] }) => { setCatalogError(""); setCatalog(result.exercises); setCatalogReady(true); }, []);
@@ -235,6 +236,7 @@ export default function WorkoutApp({ account }: { account?: Account }) {
             throw new Error("The save response did not match your workout. Your local edits are kept. Export them before reloading.");
           }
           outstanding.current = null;
+          blocked.current = false;
           revisions.current[saved.id] = saved.revision;
           setWorkouts(prev => [saved, ...prev.filter(w => w.id !== saved.id)].sort((a, b) => b.startedAt.localeCompare(a.startedAt)));
           if (pending.current && samePayload(pending.current, saved)) pending.current = null;
@@ -275,6 +277,7 @@ export default function WorkoutApp({ account }: { account?: Account }) {
     if (activity && !w.timer && !w.completedAt) w = resumeSession(w, time);
     if (!w.completedAt) w = logEnteredSets(w);
     autoSavePaused.current = false;
+    blocked.current = false;
     if (activity && w.timer?.runningSince) w = { ...w, timer: { ...w.timer, lastActivityAt: new Date(time).toISOString() } };
     activeId.current = w.id;
     setNow(time);
@@ -469,6 +472,7 @@ export default function WorkoutApp({ account }: { account?: Account }) {
     const saved = await flush();
     if (!isCurrent()) return;
     if (saved) { draftRef.current = null; activeId.current = null; setDraft(null); setFinishOpen(false); setTab("history"); toast.success("Workout finished. Every set counts."); }
+    else toast.error("Not saved yet. Check your connection, then tap Finish & save again. Your sets are kept.");
     actionLock.current = false; setBusy(false);
   }
   async function removeWorkout() {

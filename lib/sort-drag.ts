@@ -80,10 +80,16 @@ export function pressToSort(ev: { clientX: number; clientY: number; pointerId: n
   }
   function up(e: PointerEvent) { if (e.pointerId === ev.pointerId) finish(false); }
   function cancel(e: PointerEvent) { if (e.pointerId === ev.pointerId) finish(true); }
+  // Escape hatches: if the original pointer's up/cancel is lost (iOS can drop it when a
+  // gesture is interrupted), any new touch/press or a backgrounded tab ends the drag
+  // instead of leaving scrolling and taps swallowed forever.
+  function otherDown(e: PointerEvent) { if (e.pointerId !== ev.pointerId) finish(true); }
+  function hidden() { if (document.hidden) finish(true); }
   function finish(abort: boolean) {
     if (done) return; done = true;
     clearTimeout(timer); cancelAnimationFrame(raf);
     window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel);
+    window.removeEventListener("pointerdown", otherDown, true); document.removeEventListener("visibilitychange", hidden);
     document.removeEventListener("touchmove", stopTouch); document.removeEventListener("contextmenu", noMenu);
     if (!active) return;
     if (o.bodyClass) document.body.classList.remove(o.bodyClass);
@@ -99,6 +105,7 @@ export function pressToSort(ev: { clientX: number; clientY: number; pointerId: n
     }, 170);
   }
   window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", cancel);
+  window.addEventListener("pointerdown", otherDown, true); document.addEventListener("visibilitychange", hidden);
   document.addEventListener("touchmove", stopTouch, { passive: false }); document.addEventListener("contextmenu", noMenu);
   if (o.immediate) begin(); else timer = setTimeout(begin, HOLD_MS);
 }
