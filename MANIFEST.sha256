@@ -6,7 +6,7 @@ ebaf89081cab0c3976a8ba9b901733bfbce52fd2cf06e0016d14e48d383e19b6  ./app/api/exer
 80673ddef9354db9700087ff13f1b072340425f228f66ae5dc7f56ed815d3f56  ./app/api/machines/route.ts
 0e8f0eebf998460350ed9efb2c902cd02d4dfad09f7798e051bf86b4a1a63831  ./app/api/workouts/route.ts
 4265a2e7c2dcb3a6f4b7026f762bf5b6e4caec76cc13c0a45987ee9a9f2e42cc  ./app/chatgpt-auth.ts
-ee66ad8e479cae3f60ee9f212da367a5ab2b54f90f4dc495ee928102888dd64f  ./app/globals.css
+7c0165991ee70a4ecdae2bb40014bde8ee36305fc69500ecdec0223276c2e7f9  ./app/globals.css
 b43060754465c694efe8c02847d8af3dd4483350ad24917d5b5915862f3d75f3  ./app/layout.tsx
 6c28988ea57617b01165ca13a90ade94d8dc8d9ed2597cd3014cd84f8a6726f0  ./app/page.tsx
 7de1e115d165f176e68f962acdb809b5ab8d8ae78d3981e0701392b2ac50c713  ./build/sites-vite-plugin.LICENSE
@@ -17,6 +17,7 @@ b43060754465c694efe8c02847d8af3dd4483350ad24917d5b5915862f3d75f3  ./app/layout.t
 90e641ab690d6a657caee66eb8bff7452f6e214a1e91f691a14f06cb71c30fdc  ./components/exercise-review.tsx
 1d4e3ea5c1db97e5b05704747760fc28fbee6e7ce600010f4e512e88512e7263  ./components/machine-thumbnail.tsx
 9a551dea5476792c2fee284f401edf7e4383cc3c5007070a88a168fb52d01d7e  ./components/machines-manager.tsx
+e58211a825c3f3a6005a1746a0c8aa35a0f953372fd69533cf4fa8978e6fd09a  ./components/next-workout-card.tsx
 129e932a86f6fa79ee01384e8103fb4adc6081ae0f49a4d51f768313f848f83a  ./components/private-training-reference.tsx
 d1ac46a37661715eb0735c5670363ef40ee377c901375263ac0dff10b35e3f2c  ./components/routine-editor.tsx
 d734c782182448d3466803fbd0098fbd9cca87b8c17fef5705b232fa3a987da3  ./components/stopwatch.tsx
@@ -81,7 +82,7 @@ ba48dd5be5a6a1378bd4e011028654b5bf419f1e7d20ee4b9f8330c1264e7239  ./components/u
 69f643e889e933f05c1439084480d8646f66a161c7d1cf0730ee926382ade35e  ./components/ui/toggle-group.tsx
 ba4d0b0a2b2fee75dc36dfc19e32082e721024b919050c97fd5dc70faa924e16  ./components/ui/toggle.tsx
 a0784eb77831a799fad7991df4f1b666f876201565a80175e1aa68733574a2e4  ./components/ui/tooltip.tsx
-80494e7f60af1a048fcb5743d0eca6279bac278d2808956002f68510587ff10f  ./components/workout-app.tsx
+82c033e6ac3a61d313e435f68bd62c8e57ed38e1a0c4ab360950d9a0cf7611ab  ./components/workout-app.tsx
 dc7610b00b918e0ffff1360a63626f16655ced3064b2eaf96095a4101fb14bcd  ./db/index.ts
 27267bbcf8a151b2848f292ad5db79b5b3016a08cfcfc161f06259550ab0233a  ./db/raw.ts
 1e75d2185b3a0c5011b574ffdc9aef6111051b78ef0f4d145f76c0c4d4d6b391  ./db/schema.ts
@@ -111,6 +112,7 @@ a05f0c646f96794916744d736088eea10907886a108699b0fe63b5355736d4f2  ./lib/catalog-
 4a9e80e5b2f9853f8e99071c746395a5994053006a439264c54a5a6c21ff5b97  ./lib/machine-segments.ts
 fcaada74c4b4816e613ab53372ae83df6df70169fdb4188afb236ffa62d8103d  ./lib/machine-store.ts
 ea991e5a40815d22b1058a38d5671e5436d38595aceadf61f8dd231fabdb47e1  ./lib/machines.ts
+ce8e6e8eb0a59301305312fae2175a5235bc4dca849e0d1ee70eb81db1959e16  ./lib/next-workout.ts
 961456d03edc9c6a3d24b85d36229bd21915a10863ca48b62a943bdaa8ac5d52  ./lib/owner.ts
 0d9a112c7e127fe09ff9896089e9d07cba993f1c1d9b6c9a0fa5eec355e882d7  ./lib/private-training-reference.ts
 7b96e67a0a6685dd38c9c9f6a732ced8b3b4e316a5afc41a2829906c2dd51492  ./lib/routines.ts
@@ -143,11 +145,13 @@ df86ebfc27d2f00860036658e933ac0ddd7b5f6879aa5d51218f0863c7e1fb60  ./scripts/site
 aef3a8c714ea87337b91f587153a12feef49f41ec885b862bdd3ee58e475318a  ./shot.py
 2f20909ef9217746027032e3efd143ab89c6c6e1639301e82f59c5c4384356e1  ./shots-themes.py
 723987d9199009c79d0a115803d7b0a99f0129646c64952d18758d9f0a625c54  ./shots1.py
+92c043dc83ffb3a8181babd18ffc41d620bd44b142b9c6284f3df86c788adf13  ./tests/add-set-drag-gesture.test.mjs
 4c584cb1f23ff41f0a9a8d67e3b6c23386399555e2da5aca075920d0744ccdba  ./tests/exercise-api.test.mts
 ffee9c14a4c64ad1c9292e3e8a37ce3057b0722c1601ff0fe91101a325a32386  ./tests/exercise-catalog.test.mts
 dd52f29a6a32f3cd69cde3ea9334424c867f64de8da5c7075186c0801750e90d  ./tests/machine-photo-persistence.test.mjs
 43e210c1447ed2984ef1b16ada64a6cd86ff8109cb78934ea6fb769491e98a76  ./tests/machine-switch-stage6.test.mts
 a72b4d34846676c7bd0dc75ea375d276430e172c48663e5f762c77138f3ffb96  ./tests/multi-user-isolation.test.mjs
+ed8eda055b4422b38b05f5f43b99065bf9e6048d244bf1dbcca5f29bf0f3d21f  ./tests/next-workout.test.mts
 e461636468375ec7223e496c2f66c021c5496f8708748b91b5feee76bc577b05  ./tests/private-training-reference.test.mts
 0391b915f90ae588ab42e5d5142cca9be3402141df9216a9feea6c38f2f574ca  ./tests/repeat-blocks.test.mts
 64505d53c1c6989900dd078c901ebaf9cd07ed6930b8043db762d26a28bcf9ab  ./tests/set-entry.test.mts
