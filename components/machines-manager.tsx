@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Check, ImagePlus, LoaderCircle, Search, Trash2, X } from "lucide-react";
 import { MachineThumbnail } from "@/components/machine-thumbnail";
 import { compressPhoto } from "@/lib/private-training-reference";
-import { deleteMachineRemote, linkMachineRemote, machineName, saveMachineRemote, useMachineStore, type MachineView } from "@/lib/machine-store";
+import { deleteMachineRemote, linkMachineRemote, machineName, saveExistingMachinePhoto, saveMachineRemote, useMachineStore, type MachineView } from "@/lib/machine-store";
 import type { CatalogExercise } from "@/lib/exercise-catalog";
 
 type Draft = { name: string; gym: string; description: string };
@@ -16,6 +16,7 @@ export function MachinesManager({ catalog }: { catalog: CatalogExercise[] }) {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [rowError, setRowError] = useState<Record<string, string>>({});
   const [near, setNear] = useState<Record<string, { id: string; gym: string; name: string }[]>>({});
+  const [photoSaved, setPhotoSaved] = useState("");
   const [saving, setSaving] = useState("");
   const [confirmDelete, setConfirmDelete] = useState("");
   const photoInput = useRef<HTMLInputElement>(null);
@@ -36,7 +37,7 @@ export function MachinesManager({ catalog }: { catalog: CatalogExercise[] }) {
     const d = draftFor(m);
     if (!d.name.trim()) { setErr(m.id, "Name is required."); return; }
     setSaving(m.id); setErr(m.id, "");
-    const res = await saveMachineRemote({ id: m.id, name: d.name.trim(), gym: d.gym.trim(), description: d.description, revision: m.revision, confirmDifferent });
+    const res = await saveMachineRemote({ id: m.id, name: d.name.trim(), gym: d.gym.trim(), description: d.description, notes: m.notes, revision: m.revision, confirmDifferent });
     setSaving("");
     if (res.ok) {
       setDrafts(p => { const n = { ...p }; delete n[m.id]; return n; });
@@ -66,11 +67,12 @@ export function MachinesManager({ catalog }: { catalog: CatalogExercise[] }) {
     const file = e.currentTarget.files?.[0]; e.currentTarget.value = "";
     const m = photoTarget.current; photoTarget.current = null;
     if (!file || !m) return;
-    setSaving(m.id); setErr(m.id, "");
+    setSaving(m.id); setErr(m.id, ""); setPhotoSaved("");
     try {
       const photo = await compressPhoto(file);
-      const res = await saveMachineRemote({ id: m.id, name: m.name, gym: m.gym, description: m.description, revision: m.revision, photo });
+      const res = await saveExistingMachinePhoto(m, photo);
       if (!res.ok) setErr(m.id, res.error);
+      else setPhotoSaved(m.id);
     } catch (err) { setErr(m.id, err instanceof Error ? err.message : "Could not use that photo."); }
     finally { setSaving(""); }
   }
@@ -99,7 +101,9 @@ export function MachinesManager({ catalog }: { catalog: CatalogExercise[] }) {
           {!!linked.length && <div className="machine-links">{linked.map(l => <span className="linked-chip" key={l.catalogId}>{catalogName(l.catalogId)}<button type="button" aria-label={`Unlink ${catalogName(l.catalogId)} from ${machineName(m)}`} disabled={saving === m.id} onClick={() => void unlink(l.catalogId, m.id)}><X size={13} /></button></span>)}</div>}
           {near[m.id]?.length ? <p className="sheet-error" role="alert">Similar machines exist: {near[m.id].map(s => machineName(s)).join(", ")}. <button type="button" className="text-button" disabled={saving === m.id} onClick={() => void save(m, true)}>Keep both, save anyway</button></p> : null}
           {rowError[m.id] && !near[m.id]?.length ? <p className="sheet-error" role="alert">{rowError[m.id]}</p> : null}
+          {photoSaved === m.id && <p role="status" className="machine-save-hint">Photo saved.</p>}
           <div className="machine-card-actions">
+            <button type="button" className="text-button" disabled={!!saving} onClick={() => { photoTarget.current = m; photoInput.current?.click(); }}>{m.hasPhoto ? "Replace photo" : "Add photo"}</button>
             {dirty(m) && <>
               <button type="button" className="primary-button" disabled={saving === m.id} onClick={() => void save(m)}>{saving === m.id ? "Saving…" : "Save changes"}<Check size={16} /></button>
               <button type="button" className="text-button muted" disabled={saving === m.id} onClick={() => { setDrafts(p => { const n = { ...p }; delete n[m.id]; return n; }); setErr(m.id, ""); setNear(p => { const n = { ...p }; delete n[m.id]; return n; }); }}>Discard</button>
@@ -111,6 +115,6 @@ export function MachinesManager({ catalog }: { catalog: CatalogExercise[] }) {
         </article>;
       })}
     </div>
-    <input ref={photoInput} type="file" accept="image/*" capture="environment" className="sr-only" aria-hidden="true" tabIndex={-1} onChange={e => void pickPhoto(e)} />
+    <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-hidden="true" tabIndex={-1} onChange={e => void pickPhoto(e)} />
   </div>;
 }

@@ -55,11 +55,18 @@ export async function linkMachineRemote(catalogId: string, machineId: string, ac
 export async function deleteMachineRemote(id: string): Promise<string | undefined> {
   try { const { status, data } = await call("DELETE", `/api/machines?id=${id}`); if (status === 200) { adopt(data); return; } return data?.error ?? "Could not delete."; } catch { return "No connection."; }
 }
-const full = new Map<string, string>();
-export async function fetchFullPhoto(id: string): Promise<string | null> {
-  if (full.has(id)) return full.get(id)!;
-  try { const { data } = await call("GET", `/api/machines?photo=${id}`); if (data?.full) { full.set(id, data.full); return data.full; } } catch { /* offline */ }
-  return null;
+/** Replace only the photo on an existing revision; keep all profile metadata and links. */
+export async function saveExistingMachinePhoto(machine: MachineView, photo: NonNullable<SaveInput["photo"]>): Promise<SaveResult> {
+  try {
+    const { status, data } = await call("PATCH", "/api/machines", { id: machine.id, revision: machine.revision, photo });
+    if (status !== 200) return { ok: false, error: data?.error ?? "Photo could not be saved." };
+    adopt(data);
+    const updated = data.machines.find((m: MachineView) => m.id === machine.id);
+    return updated ? { ok: true, machine: updated } : { ok: false, error: "Saved, but the machine was not returned." };
+  } catch { return { ok: false, error: "Could not confirm the save. Reopen the photo to check before retrying." }; }
 }
-export const dropPhotoCache = (id: string) => full.delete(id);
+export async function fetchFullPhoto(id: string): Promise<string | null> {
+  try { const { data } = await call("GET", `/api/machines?photo=${encodeURIComponent(id)}`); return data?.full ?? null; }
+  catch { return null; }
+}
 export const machinesForExercise = (catalogId?: string) => catalogId ? state.links.filter(l => l.catalogId === catalogId).map(l => l.machineId) : [];

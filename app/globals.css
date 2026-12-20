@@ -291,6 +291,7 @@ button.machine-row:hover { border-color:#4a5548; background:#1c211d; }
 .machine-row-text small { font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:#8f988f; }
 .machine-row-text b { font-size:15px; font-weight:600; overflow-wrap:anywhere; }
 .machine-row-text i { font-style:normal; font-size:12px; color:#8f988f; }
+.machine-row-text .machine-lock-note { color:#abb8af; line-height:1.45; margin-top:3px; }
 .thumb-button { display:grid; place-items:center; flex-shrink:0; border-radius:10px; border:1px solid #3a4438; background:#20261f; color:#b8d8e0; overflow:hidden; padding:0; }
 .thumb-button img { width:100%; height:100%; object-fit:cover; display:block; }
 button.thumb-button:hover { border-color:var(--primary); }
@@ -330,6 +331,19 @@ button.thumb-empty:hover { color:var(--primary); }
 .sheet-near p { font-size:13.5px; color:#e3d9b8; }
 .sheet-near .sheet-row { background:#1c1a12; }
 .sheet-actions { display:flex; gap:10px; justify-content:flex-end; }
+.machine-sheet-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.machine-sheet-close { display:grid; place-items:center; width:44px; height:44px; flex-shrink:0; border:1px solid #38423a; border-radius:12px; color:var(--foreground); background:#252c25; }
+.machine-sheet-close:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.machine-save-hint { margin:0; color:#b9c1b4; font-size:13px; }
+.sheet-form .sheet-actions { flex-wrap:wrap; }
+.machine-picker-item { display:flex; align-items:stretch; gap:6px; }
+.machine-picker-item .sheet-row { min-width:0; flex:1; }
+.machine-picker-item .sheet-row .tag { white-space:nowrap; }
+.machine-picker-photo { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:3px; flex:0 0 68px; padding:5px 2px; min-height:62px; border:1px solid #38423a; border-radius:10px; background:#20261f; color:#ccdee1; font-size:10.5px; line-height:1.15; }
+.machine-picker-photo img { width:31px; height:31px; object-fit:cover; border-radius:5px; }
+.machine-photo-editor > img { display:block; max-width:100%; width:auto; max-height:42dvh; margin-inline:auto; object-fit:contain; border-radius:8px; }
+@media (max-width:360px) { .machine-picker-item .sheet-row { gap:6px; padding-inline:8px; flex-wrap:wrap; } .machine-picker-item .sheet-row .tag { font-size:8px; } }
+
 .sheet-error { font-size:13.5px; color:var(--destructive); padding:0 20px 16px; margin:0; }
 .sheet-body .sheet-error { padding:0; }
 .chip-grid { display:flex; flex-wrap:wrap; gap:9px; flex-direction:row; }

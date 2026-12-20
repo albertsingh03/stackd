@@ -99,6 +99,25 @@ export async function PUT(request: Request) {
     return json({ error: "Machine could not be saved. Please retry." }, 503);
   }
 }
+const photoUpdate = z.object({ id: z.string().uuid(), revision: z.number().int().positive(), photo: photoSchema }).strict();
+/** Update only the photo. The owner/revision predicate makes stale writes atomic. */
+export async function PATCH(request: Request) {
+  if (!sameOrigin(request)) return json({ error: "Request origin was not accepted." }, 403);
+  try {
+    const raw = await request.text();
+    if (raw.length > 350_000) return json({ error: "Photo is too large." }, 413);
+    let body: unknown; try { body = JSON.parse(raw); } catch { return json({ error: "Invalid request." }, 400); }
+    const parsed = photoUpdate.safeParse(body);
+    if (!parsed.success) return json({ error: "Could not use that photo." }, 400);
+    const db = database(), owner = await resolveOwner(request, db);
+    if (!owner) return unauthorized();
+    const { id, revision, photo } = parsed.data;
+    const res = await db.prepare("UPDATE machines SET photo_thumb = ?, photo_full = ?, updated_at = ?, revision = revision + 1 WHERE id = ? AND owner_id = ? AND revision = ?")
+      .bind(photo.thumb, photo.full, new Date().toISOString(), id, owner, revision).run();
+    if (!res.meta.changes) return json({ error: "This machine changed or is no longer available. Reopen its photo and try again." }, 409);
+    return json(await listMachines(owner));
+  } catch (e) { console.error("machine photo save failed", e); return json({ error: "Photo could not be saved. Please retry." }, 503); }
+}
 export async function DELETE(request: Request) {
   if (!sameOrigin(request)) return json({ error: "Request origin was not accepted." }, 403);
   try {
