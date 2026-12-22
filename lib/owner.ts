@@ -7,10 +7,14 @@ const EMAIL_HEADER = "oai-authenticated-user-email";
 const LEGACY_CLAIMANT = "";
 type Db = { prepare(q: string): { bind(...v: unknown[]): { first<T>(): Promise<T | null> } }; batch(s: unknown[]): Promise<unknown[]> };
 export const unauthorized = () => Response.json({ error: "Sign in with ChatGPT to use Stackd.", signIn: "/signin-with-chatgpt" }, { status: 401, headers: { "Cache-Control": "no-store" } });
-export async function resolveOwner(request: Request, db: Db): Promise<string | null> {
+export function authenticatedOwner(request: Request): string | null {
   const id = request.headers.get(OWNER_ID_HEADER)?.trim();
   if (!id || id.length > 200 || /[\s]/.test(id)) return null;
-  const owner = `chatgpt:${id}`;
+  return `chatgpt:${id}`;
+}
+export async function resolveOwner(request: Request, db: Db): Promise<string | null> {
+  const owner = authenticatedOwner(request);
+  if (!owner) return null;
   const claimant = ((env as { STACKD_LEGACY_CLAIMANT?: string }).STACKD_LEGACY_CLAIMANT ?? LEGACY_CLAIMANT).toLowerCase();
   if (request.headers.get(EMAIL_HEADER)?.trim().toLowerCase() === claimant) await claimLegacy(db, owner);
   return owner;

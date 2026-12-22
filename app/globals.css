@@ -1,3 +1,4 @@
+@import "./food.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "../vendor/shadcn-tailwind-4.13.0.css";
@@ -417,7 +418,7 @@ button.thumb-empty:hover { color:var(--primary); }
   .workspace-heading { margin:0; display:block; }
   .workspace-heading > div:first-child { display:none; }
   /* bottom tab bar */
-  .nav-tabs { position:fixed!important; left:0; right:0; bottom:0; top:auto; z-index:40; width:100%!important; height:calc(64px + env(safe-area-inset-bottom))!important; padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important; border:0!important; border-top:1px solid #2c322c!important; border-radius:0!important; background:#0d100e!important; display:grid!important; grid-template-columns:repeat(4,1fr); gap:4px; overflow:visible; }
+  .nav-tabs { position:fixed!important; left:0; right:0; bottom:0; top:auto; z-index:40; width:100%!important; height:calc(64px + env(safe-area-inset-bottom))!important; padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important; border:0!important; border-top:1px solid #2c322c!important; border-radius:0!important; background:#0d100e!important; display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; overflow:visible; }
   .nav-tabs [data-slot=tabs-trigger] { flex-direction:column; gap:3px; height:100%; padding:4px 2px; font-size:11px; border-radius:12px; justify-content:center; }
   .nav-tabs [data-slot=tabs-trigger] svg { width:22px; height:22px; }
   /* session header sticks under the topbar */
@@ -629,3 +630,8 @@ body.sorting .exercise-card > * { pointer-events:none; }
 .coach-dialog-footer > span { font-size:12px; color:#aebeb3; }
 .coach-dialog-footer .primary-button { min-height:44px; padding:8px 12px; }
 @media(max-width:360px) { .coach-card { padding:14px; } .coach-actions .primary-button, .coach-actions .secondary-button { padding-inline:9px; } .coach-dialog { padding:15px; } }
+.workspace-heading[data-food-tab] { justify-content:flex-end; }
+@media (max-width: 680px) {
+  .workspace-heading[data-food-tab] { margin-bottom:0; }
+  .nav-tabs [data-slot=tabs-trigger] { flex:1 1 0; min-width:0; }
+}

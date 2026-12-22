@@ -21,6 +21,7 @@ const hook = registerHooks({
 export const api = await import('../../app/api/workouts/route.ts');
 export const machinesApi = await import('../../app/api/machines/route.ts');
 export const exercisesApi = await import('../../app/api/exercises/route.ts');
+export const foodApi = await import('../../app/api/food/route.ts');
 hook.deregister();
 delete globalThis[symbol];
 export const origin = 'https://stackd.test';
@@ -42,7 +43,7 @@ export function createServer() {
     async request(path = '/api/workouts', options = {}) {
       const url = new URL(path, origin);
       assert.equal(url.origin, origin, 'Synthetic requests may not leave the test origin');
-      const route = { '/api/workouts': api, '/api/machines': machinesApi, '/api/exercises': exercisesApi }[url.pathname];
+      const route = { '/api/workouts': api, '/api/machines': machinesApi, '/api/exercises': exercisesApi, '/api/food': foodApi }[url.pathname];
       assert.ok(route, 'Synthetic requests may only reach the app API routes');
       const method = options.method || 'GET';
       assert.ok(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method));

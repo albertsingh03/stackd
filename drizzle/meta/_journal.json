@@ -50,6 +50,13 @@
       "when": 1796450000000,
       "tag": "0006_exercise_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797980700000,
+      "tag": "0007_food_diary",
+      "breakpoints": true
     }
   ]
 }
