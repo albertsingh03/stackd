@@ -1,5 +1,6 @@
 export type Macro = { kcal:number; protein:number; carbs:number; fat:number };
-export type Food = { id:string; name:string; unit:'g'|'mL'; base:number; values:Macro; source?:string; detail?:string };
+export type Chain = 'mcd' | 'hj';
+export type Food = { id:string; name:string; unit:'g'|'mL'|'serve'; brand?:Chain; base:number; values:Macro; source?:string; detail?:string };
 export type Part = { food:Food; amount:number };
 export type Meal = { id:string; name:string; parts:Part[] };
 export type Timing = 'No tag' | 'Pre-workout' | 'Post-workout';

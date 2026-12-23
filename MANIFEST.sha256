@@ -7,7 +7,7 @@ ebaf89081cab0c3976a8ba9b901733bfbce52fd2cf06e0016d14e48d383e19b6  ./app/api/exer
 80673ddef9354db9700087ff13f1b072340425f228f66ae5dc7f56ed815d3f56  ./app/api/machines/route.ts
 0e8f0eebf998460350ed9efb2c902cd02d4dfad09f7798e051bf86b4a1a63831  ./app/api/workouts/route.ts
 4265a2e7c2dcb3a6f4b7026f762bf5b6e4caec76cc13c0a45987ee9a9f2e42cc  ./app/chatgpt-auth.ts
-49204ae04d16aafb25e7f7978d80f88adcc3d61971906f371e1ed5b1f76e65e6  ./app/food.css
+197ad2a05fa55022e40d9abe4d819c250d85c2be65bb16793d56a6ab59264867  ./app/food.css
 f294cf60f73166d4be2fe9dbe171fcdd11b841782b96e6630ec42ee79b5aa31a  ./app/globals.css
 b43060754465c694efe8c02847d8af3dd4483350ad24917d5b5915862f3d75f3  ./app/layout.tsx
 6c28988ea57617b01165ca13a90ade94d8dc8d9ed2597cd3014cd84f8a6726f0  ./app/page.tsx
@@ -18,7 +18,7 @@ b43060754465c694efe8c02847d8af3dd4483350ad24917d5b5915862f3d75f3  ./app/layout.t
 32ac84d6283241ee46b2b9f87bcfd5b3f032b69604f3f7ae71442cc5f6b633f4  ./components/edit-workout.tsx
 90e641ab690d6a657caee66eb8bff7452f6e214a1e91f691a14f06cb71c30fdc  ./components/exercise-review.tsx
 9d184224804a29fa7668602a25eb2cc0aec801497386513ceb11ce1ecb34dd10  ./components/food-diary.tsx
-06dca7031334fad42273d410643d182601f75df70cc426ea501c024feb4be9d4  ./components/food-panel.tsx
+bd831a5be4f3d2c2583b17113d1de70584fcf1dd6c41df5840175644c44cb8f0  ./components/food-panel.tsx
 1d4e3ea5c1db97e5b05704747760fc28fbee6e7ce600010f4e512e88512e7263  ./components/machine-thumbnail.tsx
 9a551dea5476792c2fee284f401edf7e4383cc3c5007070a88a168fb52d01d7e  ./components/machines-manager.tsx
 e58211a825c3f3a6005a1746a0c8aa35a0f953372fd69533cf4fa8978e6fd09a  ./components/next-workout-card.tsx
@@ -113,9 +113,10 @@ a3d4a74fd53b7bf53e2df41f169d9d9d44a8b22aeb6d92f4e754956079af8909  ./examples/d1/
 d89eabd95716ce404f5f7ca2a254220435be8ddce7c899d7ef461ff22ec80454  ./examples/d1/db/schema.ts
 ad0936f84f1df79d3697bfbff9c18f8ad58431c1cbaf2359c6a853b0fcc9f28b  ./hooks/use-mobile.ts
 a05f0c646f96794916744d736088eea10907886a108699b0fe63b5355736d4f2  ./lib/catalog-cleanup.ts
+4dc4cbe7c141d6a8c45217756e078aa8394e1266c184179052d1960faaeff58e  ./lib/chain-menu.ts
 94ae59f1fa941f728105336125704aea301b830a5a2977ac8a64a898c1c9772a  ./lib/exercise-catalog.ts
-bbe9a3b73b114bf03f373a160a0e0b4c8c01eeed6b276bac62bca672c54d20c6  ./lib/food-documents.ts
-7120c1be56f4791a732212b5a570d635a7f3c59da193d30aa2510780d6e701f8  ./lib/food-model.ts
+8a1f552b6fb2a30ec8dcfe577f3126fb0e322f1d3e7d3817e0d16931637b084b  ./lib/food-documents.ts
+73ded3d8648b0b4ff510f1a23d92d974355e98d87e4abf9898334031e5cd14d0  ./lib/food-model.ts
 4a9e80e5b2f9853f8e99071c746395a5994053006a439264c54a5a6c21ff5b97  ./lib/machine-segments.ts
 fcaada74c4b4816e613ab53372ae83df6df70169fdb4188afb236ffa62d8103d  ./lib/machine-store.ts
 ea991e5a40815d22b1058a38d5671e5436d38595aceadf61f8dd231fabdb47e1  ./lib/machines.ts
@@ -155,7 +156,7 @@ aef3a8c714ea87337b91f587153a12feef49f41ec885b862bdd3ee58e475318a  ./shot.py
 92c043dc83ffb3a8181babd18ffc41d620bd44b142b9c6284f3df86c788adf13  ./tests/add-set-drag-gesture.test.mjs
 4c584cb1f23ff41f0a9a8d67e3b6c23386399555e2da5aca075920d0744ccdba  ./tests/exercise-api.test.mts
 ffee9c14a4c64ad1c9292e3e8a37ce3057b0722c1601ff0fe91101a325a32386  ./tests/exercise-catalog.test.mts
-fefc6d69d5b64589ccd7454672bf3e26e20699d652ed558c63d01b5e0380f410  ./tests/food-diary.test.mts
+2a552ff0725df4775fbf5fa54349232ec4aeb856fc840b7f7c363a29a8e3d43d  ./tests/food-diary.test.mts
 dd52f29a6a32f3cd69cde3ea9334424c867f64de8da5c7075186c0801750e90d  ./tests/machine-photo-persistence.test.mjs
 43e210c1447ed2984ef1b16ada64a6cd86ff8109cb78934ea6fb769491e98a76  ./tests/machine-switch-stage6.test.mts
 a72b4d34846676c7bd0dc75ea375d276430e172c48663e5f762c77138f3ffb96  ./tests/multi-user-isolation.test.mjs

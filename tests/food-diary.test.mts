@@ -37,3 +37,30 @@ test('real route persists separate days, rejects stale writes, and never touches
   assert.deepEqual(s.row(w.id),before);
  }finally{s.close();}
 });
+
+test('Australian chain serves and manual totals round-trip with legacy rows', async()=>{
+ const {chainMenu,matchesFood}=await import('../lib/chain-menu.ts');
+ assert.equal(chainMenu.length,40);assert.equal(chainMenu.filter(p=>p.food.brand==='mcd').length,18);assert.equal(chainMenu.filter(p=>p.food.brand==='hj').length,22);
+ const big=chainMenu.find(p=>p.food.id==='mcd-big-mac')!, fries=chainMenu.find(p=>p.food.id==='mcd-medium-fries')!, whopper=chainMenu.find(p=>p.food.id==='hj-whopper')!;
+ assert.ok(matchesFood(big,'maccas')); assert.ok(matchesFood(fries,'chips'));
+ const chain:Entry={...row,id:'test-chain',name:'Big Mac and fries',parts:[big,fries]};
+ const manual:Entry={...row,id:'test-meal',name:'Chicken ramen',parts:[{amount:1,food:{id:'manual-test-1',name:'Chicken ramen',unit:'serve',base:1,values:{kcal:640,protein:35.5,carbs:74,fat:22},detail:'Entered manually'}}]};
+ const s=createServer();try{
+  assert.equal(Math.round(dailyRecord([chain],old).totals.kcal),937);
+  assert.equal(Math.round(dailyRecord([{...chain,parts:[{...whopper,amount:.5}]}],old).totals.kcal),291);
+  let base=0;
+  for (const p of chainMenu){const result=await s.request(uri(),body([{...row,parts:[p]}],base));assert.equal(result.status,200,p.food.id);base=(await result.json()).revision;}
+  assert.equal(base,40);
+  assert.equal((await s.request(uri(),body([row,chain,manual],base))).status,200);
+  assert.deepEqual((await (await s.request(uri())).json()).rows,[row,chain,manual]);
+  assert.deepEqual((await (await s.request(uri(next))).json()).rows,[]);
+  assert.deepEqual((await (await s.request(uri(),{user:'different-owner'})).json()).rows,[]);
+  const edited={...manual,parts:[{...manual.parts[0],food:{...manual.parts[0].food,values:{...manual.parts[0].food.values,kcal:620}}}]};
+  assert.equal((await s.request(uri(),body([row,chain,edited],base+1))).status,200);
+  assert.deepEqual((await (await s.request(uri())).json()).rows,[row,chain,edited]);
+  const spoof={...big,food:{...big.food,source:'https://example.org/nutrition'}};
+  assert.equal((await s.request(uri(),body([{...chain,parts:[spoof]}],base+2))).status,400);
+  assert.equal((await s.request(uri(),body([{...manual,parts:[{...manual.parts[0],amount:2}]}],base+2))).status,400);
+  assert.equal((await s.request(uri(),{...body([row,chain,edited],base+2),user:null})).status,401);
+ }finally{s.close();}
+});
