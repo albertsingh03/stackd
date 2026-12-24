@@ -7,7 +7,7 @@ ebaf89081cab0c3976a8ba9b901733bfbce52fd2cf06e0016d14e48d383e19b6  ./app/api/exer
 80673ddef9354db9700087ff13f1b072340425f228f66ae5dc7f56ed815d3f56  ./app/api/machines/route.ts
 0e8f0eebf998460350ed9efb2c902cd02d4dfad09f7798e051bf86b4a1a63831  ./app/api/workouts/route.ts
 4265a2e7c2dcb3a6f4b7026f762bf5b6e4caec76cc13c0a45987ee9a9f2e42cc  ./app/chatgpt-auth.ts
-197ad2a05fa55022e40d9abe4d819c250d85c2be65bb16793d56a6ab59264867  ./app/food.css
+10489e23af0de9482a99c779fab263cf249ea25bfcb46042848c59cc7ce074aa  ./app/food.css
 f294cf60f73166d4be2fe9dbe171fcdd11b841782b96e6630ec42ee79b5aa31a  ./app/globals.css
 b43060754465c694efe8c02847d8af3dd4483350ad24917d5b5915862f3d75f3  ./app/layout.tsx
 6c28988ea57617b01165ca13a90ade94d8dc8d9ed2597cd3014cd84f8a6726f0  ./app/page.tsx
@@ -18,7 +18,7 @@ b43060754465c694efe8c02847d8af3dd4483350ad24917d5b5915862f3d75f3  ./app/layout.t
 32ac84d6283241ee46b2b9f87bcfd5b3f032b69604f3f7ae71442cc5f6b633f4  ./components/edit-workout.tsx
 90e641ab690d6a657caee66eb8bff7452f6e214a1e91f691a14f06cb71c30fdc  ./components/exercise-review.tsx
 9d184224804a29fa7668602a25eb2cc0aec801497386513ceb11ce1ecb34dd10  ./components/food-diary.tsx
-bd831a5be4f3d2c2583b17113d1de70584fcf1dd6c41df5840175644c44cb8f0  ./components/food-panel.tsx
+f6a20c4f5c53f6674eb6151885bd286b722f91b8de25700f1f03aa9edea67e01  ./components/food-panel.tsx
 1d4e3ea5c1db97e5b05704747760fc28fbee6e7ce600010f4e512e88512e7263  ./components/machine-thumbnail.tsx
 9a551dea5476792c2fee284f401edf7e4383cc3c5007070a88a168fb52d01d7e  ./components/machines-manager.tsx
 e58211a825c3f3a6005a1746a0c8aa35a0f953372fd69533cf4fa8978e6fd09a  ./components/next-workout-card.tsx
