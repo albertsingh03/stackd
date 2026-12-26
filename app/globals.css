@@ -644,3 +644,10 @@ body.sorting .exercise-card > * { pointer-events:none; }
 .grip-chip:disabled { opacity:.66; }
 .grip-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .grip-choices .chip-choice { min-height:44px; }
+
+.set-reference-toggle { display:flex; align-items:center; justify-content:center; gap:2px; min-height:44px; min-width:0; padding:0 2px; border:1px solid #34474a; border-radius:8px; color:#a2e1ef; background:#142125; font:inherit; font-weight:700; }
+.set-reference-toggle:hover { border-color:var(--primary); }
+.previous-set { white-space:normal; line-height:1.15; overflow-wrap:anywhere; }
+
+.reference-note { display:flex; flex-wrap:wrap; gap:2px 8px; align-items:baseline; color:#a8b7bd; font-size:12px; line-height:1.35; margin:4px 0 8px; }
+.reference-note strong { color:#a2e1ef; font-weight:700; }

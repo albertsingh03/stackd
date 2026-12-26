@@ -108,6 +108,35 @@ export function previousExercise(history: Workout[], name: string, setup?: strin
   return history.filter(w => !!w.completedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt)).flatMap(w => [...w.exercises].reverse())
     .find(e => sameName(e.name, name) && setupIdentity(e.setup, e.machineId) === named && e.sets.some(s => s.done));
 }
+/** Read-only references for the active exercise card. Do not infer tags or substitute another setup. */
+export function setReferences(history: Workout[], draftId: string, current: Exercise, mode: "best" | "last") {
+  const setup = setupIdentity(current.setup, current.machineId);
+  const kind = kindOf(current);
+  const logged = (s: LiftSet) => s.done && isLoggedSet(s);
+  const sameType = (a: LiftSet, b: LiftSet) => (a.type ?? "normal") === (b.type ?? "normal");
+  const candidates = history.filter(w => w.completedAt && w.id !== draftId)
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+    .flatMap(w => [...w.exercises].reverse())
+    .filter(e => (current.catalogId && e.catalogId ? current.catalogId === e.catalogId : sameName(e.name, current.name)) &&
+      kindOf(e) === kind && setupIdentity(e.setup, e.machineId) === setup && e.grip === current.grip && e.sets.some(logged));
+  const compare = (a: LiftSet, b: LiftSet) => (kind === "weight" || kind === "weight_time" ? Number(a.weight) - Number(b.weight) : 0) || Number(a.reps) - Number(b.reps);
+  const pick = (sets: (LiftSet | undefined)[]) => sets.reduce<LiftSet | undefined>((best, s) => s && logged(s) && (!best || compare(s, best) > 0) ? s : best, undefined);
+  const all = candidates.flatMap(e => e.sets);
+  const rows = current.sets.map((s, i) => {
+    if (mode === "last") {
+      const previous = matchPrior(current.sets, i, candidates[0]?.sets);
+      return previous && logged(previous) ? previous : undefined;
+    }
+    if (s.type === "warmup") return undefined;
+    if (kind === "weight" && /^\d+$/.test(s.reps) && Number(s.reps) > 0)
+      return pick(all.filter(p => sameType(p, s) && Number(p.reps) === Number(s.reps)));
+    if (kind === "weight_time" && s.weight.trim() && Number.isFinite(Number(s.weight)))
+      return pick(all.filter(p => sameType(p, s) && Number(p.weight) === Number(s.weight)));
+    return pick(candidates.map(e => matchPrior(current.sets, i, e.sets)));
+  });
+  const overall = mode === "best" && (kind === "time" || kind === "bodyweight") ? pick(all.filter(s => (s.type ?? "normal") === "normal")) : undefined;
+  return { rows, overall };
+}
 /** Blank setup selects the explicit untagged historical series, never all setups. */
 export function progressPoints(history: Workout[], name: string, setup?: string) {
   const group = queryIdentity(setup);
