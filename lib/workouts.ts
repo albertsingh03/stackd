@@ -1,4 +1,10 @@
 import { z } from "zod";
+export const gripSchema = z.enum(["overhand", "underhand", "neutral", "mixed", "hook", "wide-overhand", "close-neutral"]);
+export type Grip = z.infer<typeof gripSchema>;
+export const GRIP_LABEL: Record<Grip, string> = {
+  overhand: "Overhand", underhand: "Underhand", neutral: "Neutral", mixed: "Mixed grip", hook: "Hook grip",
+  "wide-overhand": "Wide overhand", "close-neutral": "Close neutral",
+};
 export const setTypeSchema = z.enum(["normal", "warmup", "drop", "failure"]);
 export const setSchema = z.object({
   id: z.string().uuid(),
@@ -17,7 +23,7 @@ export const workoutSchema = z.object({
   startedAt: z.string().datetime(), completedAt: z.string().datetime().nullable(),
   revision: z.number().int().nonnegative(),
   timer: timerSchema.optional(),
-  exercises: z.array(z.object({ catalogId: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/).optional(), machineId: z.string().uuid().optional(), blockId: z.string().uuid().optional(), machineDefault: z.literal(true).optional(), machineSelectedAt: z.number().int().nonnegative().optional(), kind: z.enum(["bodyweight", "time", "weight_time"]).optional(), id: z.string().uuid(), name: z.string().trim().min(1).max(80), setup: z.string().trim().min(1).max(80).optional(), sets: z.array(setSchema).max(30) }).refine(e => (!e.machineId || !!e.setup) && (!(e.machineDefault || e.machineSelectedAt !== undefined) || !!e.machineId) && !(e.machineDefault && e.machineSelectedAt !== undefined), { message: "Invalid machine selection metadata." })).max(30),
+  exercises: z.array(z.object({ catalogId: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_-]+$/).optional(), machineId: z.string().uuid().optional(), blockId: z.string().uuid().optional(), machineDefault: z.literal(true).optional(), machineSelectedAt: z.number().int().nonnegative().optional(), kind: z.enum(["bodyweight", "time", "weight_time"]).optional(), id: z.string().uuid(), name: z.string().trim().min(1).max(80), setup: z.string().trim().min(1).max(80).optional(), grip: gripSchema.optional(), sets: z.array(setSchema).max(30) }).refine(e => (!e.machineId || !!e.setup) && (!(e.machineDefault || e.machineSelectedAt !== undefined) || !!e.machineId) && !(e.machineDefault && e.machineSelectedAt !== undefined), { message: "Invalid machine selection metadata." })).max(30),
 }).refine(w => {
   const anchors = new Map<string, { index:number; catalogId?:string; name:string }>();
   for(const [i,e] of w.exercises.entries()) {

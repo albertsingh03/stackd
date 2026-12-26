@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, LoaderCircle, Plus, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { setLabels, isLoggedSet, logEnteredSets, newWorkoutSet, nextSetType, setTypeTag, type Exercise, type Workout } from "@/lib/workouts";
+import { GRIP_LABEL, gripSchema, setLabels, isLoggedSet, logEnteredSets, newWorkoutSet, nextSetType, setTypeTag, type Exercise, type Workout } from "@/lib/workouts";
 import { machineLabel } from "@/lib/private-training-reference";
 import { machineName, useMachineStore } from "@/lib/machine-store";
 
@@ -43,7 +43,7 @@ export function EditWorkout({ workout, onSaved, onClose }: { workout: Workout; o
 
   return <Dialog open onOpenChange={v => { if (!v && !busy) onClose(); }}>
     <DialogContent className="stackd-dialog detail-dialog edit-dialog">
-      <DialogHeader><DialogTitle>Edit saved workout</DialogTitle><DialogDescription>Fix weights, reps, sets or the machine. The earlier version is kept on record.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Edit saved workout</DialogTitle><DialogDescription>Fix weights, reps, sets, machine or grip. The earlier version is kept on record.</DialogDescription></DialogHeader>
       <label className="edit-name">Workout name<input value={name} maxLength={80} disabled={busy} onChange={e => setName(e.target.value)} /></label>
       <div className="detail-list edit-list">
         {exercises.map(e => <div key={e.id} className="edit-exercise">
@@ -52,6 +52,15 @@ export function EditWorkout({ workout, onSaved, onClose }: { workout: Workout; o
             <select value={e.machineId ?? ""} disabled={busy} onChange={ev => changeMachine(e, ev.target.value)} aria-label={`Machine for ${e.name}`}>
               <option value="">{e.machineId ? "No machine" : (e.setup ? `${e.setup} (saved label)` : "No machine")}</option>
               {machines.map(m => <option key={m.id} value={m.id}>{machineName(m)}</option>)}
+            </select>
+          </label>
+          <label className="edit-machine">Grip
+            <select value={e.grip ?? ""} disabled={busy} aria-label={`Grip for ${e.name}`} onChange={event => {
+              const grip = gripSchema.safeParse(event.currentTarget.value);
+              patchExercise(e.id, x => ({ ...x, grip: grip.success ? grip.data : undefined }));
+            }}>
+              <option value="">Not set</option>
+              {gripSchema.options.map(grip => <option key={grip} value={grip}>{GRIP_LABEL[grip]}</option>)}
             </select>
           </label>
           {e.sets.map((s, i) => <div className="edit-set-row" key={s.id}>

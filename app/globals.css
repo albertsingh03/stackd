@@ -635,3 +635,12 @@ body.sorting .exercise-card > * { pointer-events:none; }
   .workspace-heading[data-food-tab] { margin-bottom:0; }
   .nav-tabs [data-slot=tabs-trigger] { flex:1 1 0; min-width:0; }
 }
+
+/* Optional equipment detail next to the existing exercise Type control. */
+.exercise-options { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.exercise-options .kind-chip { min-height:44px; }
+.grip-chip { gap:5px; }
+.grip-chip.selected { border-color:var(--primary); }
+.grip-chip:disabled { opacity:.66; }
+.grip-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.grip-choices .chip-choice { min-height:44px; }
